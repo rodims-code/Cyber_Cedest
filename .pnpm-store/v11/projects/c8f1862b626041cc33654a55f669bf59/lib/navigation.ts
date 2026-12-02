@@ -7,6 +7,7 @@ import {
   LayoutDashboardIcon,
   SearchIcon,
   SettingsIcon,
+  TicketIcon,
   UserRoundIcon,
   UsersIcon,
   WalletIcon,
@@ -70,6 +71,11 @@ export function getNavigation(role: Role): Navigation {
       SettingsIcon
     ),
   ].filter((item) => canAccessPage(role, item.page));
+
+  // Jetons est une route partagée (gérant et opérateur), hors segment de rôle.
+  if (canAccessPage(role, "jetons")) {
+    secondary.push(link("jetons", "Jetons", "/dashboard/outils/jetons", TicketIcon));
+  }
 
   return {
     main,

@@ -271,7 +271,7 @@ export function LeadFormDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">Formation</Label>
-                    <Select value={formation} onValueChange={setFormation}>
+                    <Select value={formation} onValueChange={(v) => setFormation(v ?? "")}>
                       <SelectTrigger className="h-9 text-xs">
                         <SelectValue />
                       </SelectTrigger>
@@ -288,7 +288,7 @@ export function LeadFormDialog({
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">Format</Label>
-                    <Select value={modeFormation} onValueChange={setModeFormation}>
+                    <Select value={modeFormation} onValueChange={(v) => setModeFormation(v ?? "")}>
                       <SelectTrigger className="h-9 text-xs">
                         <SelectValue />
                       </SelectTrigger>
@@ -302,7 +302,7 @@ export function LeadFormDialog({
 
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Votre niveau actuel</Label>
-                  <Select value={niveau} onValueChange={setNiveau}>
+                  <Select value={niveau} onValueChange={(v) => setNiveau(v ?? "")}>
                     <SelectTrigger className="h-9 text-xs">
                       <SelectValue />
                     </SelectTrigger>
@@ -342,7 +342,7 @@ export function LeadFormDialog({
               <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Lieu d’installation</Label>
-                  <Select value={lieu} onValueChange={setLieu}>
+                  <Select value={lieu} onValueChange={(v) => setLieu(v ?? "")}>
                     <SelectTrigger className="h-9 text-xs">
                       <SelectValue />
                     </SelectTrigger>
@@ -404,7 +404,7 @@ export function LeadFormDialog({
               <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Bâtiment / Emplacement</Label>
-                  <Select value={lieu} onValueChange={setLieu}>
+                  <Select value={lieu} onValueChange={(v) => setLieu(v ?? "")}>
                     <SelectTrigger className="h-9 text-xs">
                       <SelectValue />
                     </SelectTrigger>
@@ -465,7 +465,7 @@ export function LeadFormDialog({
               <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Type de prestation</Label>
-                  <Select value={travailBureautique} onValueChange={setTravailBureautique}>
+                  <Select value={travailBureautique} onValueChange={(v) => setTravailBureautique(v ?? "")}>
                     <SelectTrigger className="h-9 text-xs">
                       <SelectValue />
                     </SelectTrigger>
