@@ -8,6 +8,7 @@ import {
   CirclePlusIcon,
   ClipboardListIcon,
   ClockIcon,
+  CreditCardIcon,
   MailIcon,
   UserPlusIcon,
 } from "lucide-react";
@@ -84,6 +85,14 @@ export function NavMain({
                     <ClockIcon />
                     Nouveau pointage
                   </DropdownMenuItem>
+                  {(role === "gerant" || role === "operateur") && (
+                    <DropdownMenuItem
+                      onClick={() => router.push(`/dashboard/outils/jetons`)}
+                    >
+                      <CreditCardIcon />
+                      Nouveaux jetons
+                    </DropdownMenuItem>
+                  )}
                   {canManageSites && (
                     <>
                       <DropdownMenuItem

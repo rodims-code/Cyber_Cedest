@@ -313,3 +313,48 @@ html[data-effects="off"] .animate-spin,
 html[data-effects="off"] .animate-pulse {
   animation: none !important;
 }
+
+/* ------------------------------------------------------------------
+   Impression : masquer le chrome de l'interface (sidebar, en-tête)
+   et conserver les dégradés des jetons sur fond blanc.
+   ------------------------------------------------------------------ */
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="sidebar-rail"],
+  [data-slot="sidebar-trigger"],
+  site-header,
+  [class*="site-header"] {
+    display: none !important;
+  }
+
+  [data-slot="sidebar-inset"] {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body {
+    background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet .page {
+    break-after: page;
+  }
+
+  .print-sheet .page:last-child {
+    break-after: auto;
+  }
+
+  /* Éviter qu'un jeton ne soit coupé entre deux pages. */
+  .jeton, [data-jeton] {
+    break-inside: avoid !important;
+  }
+}
