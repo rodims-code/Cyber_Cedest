@@ -318,7 +318,146 @@ html[data-effects="off"] .animate-pulse {
    Impression : masquer le chrome de l'interface (sidebar, en-tête)
    et conserver les dégradés des jetons sur fond blanc.
    ------------------------------------------------------------------ */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.print-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.print-sheets {
+  display: flex;
+  flex-direction: column;
+  gap: 8mm;
+}
+
+.sheet {
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  padding: 8mm;
+  overflow: hidden;
+  break-after: page;
+  page-break-after: always;
+  background: #fff;
+  color: #000;
+}
+
+.sheet:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+.sheet > .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 3mm;
+  height: 100%;
+}
+
+.jeton-print {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 0.3mm solid #000;
+  border-radius: 2mm;
+  box-shadow: none;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.jeton-content {
+  justify-content: space-between;
+  padding: 2mm;
+}
+
+.jeton-header {
+  margin: 0;
+}
+
+.jeton-name {
+  font-size: 8pt;
+  line-height: 1;
+}
+
+.jeton-subtitle {
+  margin-top: 0.5mm;
+  font-size: 5pt;
+  letter-spacing: 0.15mm;
+  line-height: 1;
+}
+
+.jeton-details {
+  flex: 0 0 auto;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 2mm;
+}
+
+.jeton-number {
+  align-self: flex-start;
+  padding: 0.7mm 1.5mm;
+  border-radius: 1mm;
+  background: #dc2626;
+  color: #fff;
+  font-size: 6pt;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.jeton-prices {
+  display: grid;
+  gap: 0.4mm;
+  margin: 0;
+  font-size: 5.25pt;
+  line-height: 1.2;
+}
+
+.jeton-prices dd {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5mm;
+  margin: 0;
+}
+
+.jeton-footer {
+  margin-top: 1mm;
+  padding: 0.8mm 0.5mm;
+  border: 0.2mm solid #fed7aa;
+  border-radius: 1mm;
+  background: rgb(249 115 22 / 12%);
+  color: #c2410c;
+  font-size: 5pt;
+  line-height: 1;
+}
+
+@media screen {
+  .sheet {
+    margin: 0 auto;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 18%);
+  }
+}
+
 @media print {
+  html,
+  body {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+
   [data-slot="sidebar"],
   [data-slot="sidebar-rail"],
   [data-slot="sidebar-trigger"],
@@ -340,21 +479,29 @@ html[data-effects="off"] .animate-pulse {
     print-color-adjust: exact;
   }
 
-  .print-sheet {
+  .print-root,
+  .print-root > *,
+  .print-sheets {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .sheet {
+    margin: 0 !important;
+    box-shadow: none !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  .print-sheet .page {
-    break-after: page;
-  }
-
-  .print-sheet .page:last-child {
-    break-after: auto;
-  }
-
-  /* Éviter qu'un jeton ne soit coupé entre deux pages. */
-  .jeton, [data-jeton] {
+  .jeton-print,
+  [data-jeton] {
     break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }

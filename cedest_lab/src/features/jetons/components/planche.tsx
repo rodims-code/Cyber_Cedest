@@ -4,8 +4,7 @@ import { useMemo } from "react";
 import type { JetonLot } from "@/app/db/schema";
 import { Jeton } from "@/src/features/jetons/components/jeton-card";
 import { gradientPourRang } from "@/src/features/jetons/gradients";
-import { formaterNumero } from "@/src/features/jetons/numbering";
-import { JETONS_PAR_PLANCHE } from "@/src/features/jetons/gradients";
+import { decouperEnPlanches } from "@/src/features/jetons/numbering";
 
 export interface PlancheImprimableProps {
   lot: JetonLot & {
@@ -19,9 +18,8 @@ export interface PlancheImprimableProps {
 /**
  * Planche imprimable A4 portrait : 18 jetons par page (3 colonnes × 6 lignes).
  *
- * Chaque jeton a `break-inside: avoid` pour ne jamais être coupé entre deux
- * pages. Un saut de page forcé est ajouté tous les 18 jetons ; la dernière
- * page peut être incomplète.
+ * Chaque groupe est rendu dans une feuille A4 dédiée pour éviter les
+ * coupures automatiques de jetons entre les pages.
  */
 export function PlancheImprimable({ lot, numeros }: PlancheImprimableProps) {
   const debut = lot.numeroDebut;
@@ -35,32 +33,20 @@ export function PlancheImprimable({ lot, numeros }: PlancheImprimableProps) {
     return Array.from({ length: total }, (_, i) => debut + i);
   }, [numeros, debut, total]);
 
-  const pages = useMemo(() => {
-    const resultats: number[][] = [];
-    for (let i = 0; i < numerosImprimes.length; i += JETONS_PAR_PLANCHE) {
-      resultats.push(numerosImprimes.slice(i, i + JETONS_PAR_PLANCHE));
-    }
-    return resultats;
-  }, [numerosImprimes]);
-
-  const affichePlage = () => {
-    if (numeros && numeros.length > 0) {
-      return `${formaterNumero(numerosImprimes[0])} … ${formaterNumero(
-        numerosImprimes[numerosImprimes.length - 1]
-      )} (${numerosImprimes.length})`;
-    }
-    return `${formaterNumero(debut)} à ${formaterNumero(debut + total - 1)}`;
-  };
+  const pages = useMemo(
+    () => decouperEnPlanches(numerosImprimes),
+    [numerosImprimes]
+  );
 
   return (
-    <div className="print-sheet">
+    <div className="print-sheets">
       {pages.map((numerosPage, indexPage) => (
-        <div
+        <section
           key={indexPage}
-          className="page break-after:page"
+          className="sheet"
           data-page={indexPage + 1}
         >
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid">
             {numerosPage.map((numero, rang) => {
               const gradient = gradientPourRang(lot.gradient, rang);
               return (
@@ -73,8 +59,6 @@ export function PlancheImprimable({ lot, numeros }: PlancheImprimableProps) {
                   tarifCourant={lot.tarifCourant}
                   tarifGroupe={lot.tarifGroupe}
                   deviseTarif={lot.deviseTarif}
-                  montantCharge={lot.montantCharge}
-                  deviseCharge={lot.deviseCharge}
                   penalitePerte={lot.penalitePerte}
                   devisePenalite={lot.devisePenalite}
                   gradient={gradient}
@@ -82,11 +66,7 @@ export function PlancheImprimable({ lot, numeros }: PlancheImprimableProps) {
               );
             })}
           </div>
-          <div className="mt-1 text-[9px] text-center text-muted-foreground">
-            {lot.clientNom} · {lot.clientSousTitre} · {affichePlage()} ·
-            Page {indexPage + 1} / {pages.length}
-          </div>
-        </div>
+        </section>
       ))}
     </div>
   );
