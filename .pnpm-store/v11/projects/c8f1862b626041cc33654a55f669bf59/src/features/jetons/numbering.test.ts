@@ -21,6 +21,8 @@ interface JetonLot {
   tarifCourant: number;
   tarifGroupe: number;
   deviseTarif: string;
+  montantCharge: number | null;
+  deviseCharge: string;
   penalitePerte: number;
   devisePenalite: string;
   numeroDebut: number;
@@ -44,6 +46,8 @@ function lot(
     tarifCourant: 500,
     tarifGroupe: 1000,
     deviseTarif: "CDF",
+    montantCharge: null,
+    deviseCharge: "CDF",
     penalitePerte: 5,
     devisePenalite: "USD",
     numeroDebut,

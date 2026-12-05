@@ -50,6 +50,15 @@ export const jetonClientSchema = z.object({
     .min(0, "Le tarif ne peut pas être négatif.")
     .default(1000),
   deviseTarif: deviseSchema.default("CDF"),
+  // Montant de la charge téléphonique (optionnel).
+  montantCharge: z
+    .number()
+    .int("Le montant de la charge doit être un entier.")
+    .min(0, "Le montant de la charge ne peut pas être négatif.")
+    .nullable()
+    .optional()
+    .default(0),
+  deviseCharge: deviseSchema.default("CDF"),
   penalitePerte: z
     .number()
     .int("Le montant doit être un entier.")
@@ -78,6 +87,8 @@ export const genererLotSchema = z.object({
     tarifCourant: true,
     tarifGroupe: true,
     deviseTarif: true,
+    montantCharge: true,
+    deviseCharge: true,
     penalitePerte: true,
     devisePenalite: true,
     gradientDefaut: true,

@@ -30,6 +30,9 @@ export const jetonClients = pgTable(
     tarifCourant: integer("tarif_courant").notNull().default(500),
     tarifGroupe: integer("tarif_groupe").notNull().default(1000),
     deviseTarif: text("devise_tarif").notNull().default("CDF"),
+    // Montant de la charge téléphonique (ex. 500 fc). Optionnel.
+    montantCharge: integer("montant_charge"),
+    deviseCharge: text("devise_charge").notNull().default("CDF"),
     penalitePerte: integer("penalite_perte").notNull().default(5),
     devisePenalite: text("devise_penalite").notNull().default("USD"),
     gradientDefaut: text("gradient_defaut").notNull().default("ambre"),
@@ -61,6 +64,9 @@ export const jetonLots = pgTable(
     tarifCourant: integer("tarif_courant").notNull(),
     tarifGroupe: integer("tarif_groupe").notNull(),
     deviseTarif: text("devise_tarif").notNull(),
+    // Snapshot du montant de la charge.
+    montantCharge: integer("montant_charge"),
+    deviseCharge: text("devise_charge").notNull(),
     penalitePerte: integer("penalite_perte").notNull(),
     devisePenalite: text("devise_penalite").notNull(),
     numeroDebut: integer("numero_debut").notNull(),

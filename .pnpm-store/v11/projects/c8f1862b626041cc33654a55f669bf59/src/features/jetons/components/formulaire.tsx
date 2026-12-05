@@ -62,6 +62,8 @@ export function FormulaireGeneration({ clients, lots }: FormulaireProps) {
   const [clientTarifCourant, setClientTarifCourant] = useState(500);
   const [clientTarifGroupe, setClientTarifGroupe] = useState(1000);
   const [clientDeviseTarif, setClientDeviseTarif] = useState<"CDF" | "USD">("CDF");
+  const [clientMontantCharge, setClientMontantCharge] = useState(0);
+  const [clientDeviseCharge, setClientDeviseCharge] = useState<"CDF" | "USD">("CDF");
   const [clientPenalitePerte, setClientPenalitePerte] = useState(5);
   const [clientDevisePenalite, setClientDevisePenalite] = useState<"CDF" | "USD">("USD");
   const [clientGradientDefaut, setClientGradientDefaut] = useState(GRADIENT_PAR_DEFAUT);
@@ -82,14 +84,14 @@ export function FormulaireGeneration({ clients, lots }: FormulaireProps) {
   }, [clientId, lots]);
 
   const overlapMessage = useCallback(() => {
-    if (!clientId) return undefined;
+    if (mode !== "selection" || !clientId) return undefined;
     const debut = Math.max(1, Math.floor(numeroDebut));
     const fin = debut + Math.max(1, Math.floor(quantite)) - 1;
     return verifierCheauchement(lots, Number(clientId), debut, fin);
-  }, [clientId, numeroDebut, quantite, lots]);
+  }, [mode, clientId, numeroDebut, quantite, lots]);
 
   const handleSubmit = () => {
-    if (!clientId) return;
+    if (mode === "selection" && !clientId) return;
     const debut = Math.max(1, Math.floor(numeroDebut));
     const qte = Math.max(1, Math.floor(quantite));
     if (overlapMessage()) return;
@@ -104,6 +106,8 @@ export function FormulaireGeneration({ clients, lots }: FormulaireProps) {
               tarifCourant: clientTarifCourant,
               tarifGroupe: clientTarifGroupe,
               deviseTarif: clientDeviseTarif,
+              montantCharge: clientMontantCharge || undefined,
+              deviseCharge: clientDeviseCharge,
               penalitePerte: clientPenalitePerte,
               devisePenalite: clientDevisePenalite,
               gradientDefaut: clientGradientDefaut,
@@ -265,6 +269,34 @@ export function FormulaireGeneration({ clients, lots }: FormulaireProps) {
                   </Select>
                 </div>
                 <div className="space-y-1">
+                  <Label>Montant de la charge</Label>
+                  <Input
+                    type="number"
+                    value={clientMontantCharge}
+                    onChange={(e) =>
+                      setClientMontantCharge(Number(e.target.value) || 0)
+                    }
+                    placeholder="500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Devise charge</Label>
+                  <Select
+                    value={clientDeviseCharge}
+                    onValueChange={(v) =>
+                      setClientDeviseCharge((v ?? "CDF") as "CDF" | "USD")
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="CDF" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="CDF">CDF (francs congolais)</SelectItem>
+                      <SelectItem value="USD">USD (dollars)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
                   <Label>Pénalité perte</Label>
                   <Input
                     type="number"
@@ -371,7 +403,11 @@ export function FormulaireGeneration({ clients, lots }: FormulaireProps) {
               </span>
             </p>
             <Button
-              disabled={isPending || !clientId || Boolean(overlapMessage())}
+              disabled={
+                isPending ||
+                (mode === "selection" && !clientId) ||
+                Boolean(overlapMessage())
+              }
               onClick={handleSubmit}
             >
               {isPending ? "Génération…" : "Générer le lot"}
@@ -418,6 +454,10 @@ export function FormulaireGeneration({ clients, lots }: FormulaireProps) {
                   tarifCourant={c?.tarifCourant ?? clientTarifCourant}
                   tarifGroupe={c?.tarifGroupe ?? clientTarifGroupe}
                   deviseTarif={c?.deviseTarif ?? clientDeviseTarif}
+                  montantCharge={
+                    (c?.montantCharge ?? clientMontantCharge) || undefined
+                  }
+                  deviseCharge={c?.deviseCharge ?? clientDeviseCharge}
                   penalitePerte={c?.penalitePerte ?? clientPenalitePerte}
                   devisePenalite={c?.devisePenalite ?? clientDevisePenalite}
                   gradient={gradientJet}

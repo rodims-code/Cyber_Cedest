@@ -82,6 +82,8 @@ export async function getJetonLots({
       tarifCourant: jetonLots.tarifCourant,
       tarifGroupe: jetonLots.tarifGroupe,
       deviseTarif: jetonLots.deviseTarif,
+      montantCharge: jetonLots.montantCharge,
+      deviseCharge: jetonLots.deviseCharge,
       penalitePerte: jetonLots.penalitePerte,
       devisePenalite: jetonLots.devisePenalite,
       numeroDebut: jetonLots.numeroDebut,

@@ -13,6 +13,9 @@ export interface JetonProps {
   tarifCourant: number;
   tarifGroupe: number;
   deviseTarif: string;
+  /** Montant de la charge téléphonique (optionnel). */
+  montantCharge?: number | null;
+  deviseCharge?: string;
   penalitePerte: number;
   devisePenalite: string;
   gradient: Gradient;
@@ -27,6 +30,8 @@ export function Jeton({
   tarifCourant,
   tarifGroupe,
   deviseTarif,
+  montantCharge,
+  deviseCharge,
   penalitePerte,
   devisePenalite,
   gradient,
@@ -73,6 +78,13 @@ export function Jeton({
           <div className="mt-2 flex-1" />
           {/* Tarifs. */}
           <dl className="space-y-0.5 text-[10px] leading-none">
+            {montantCharge != null && montantCharge > 0 && (
+              <dd className="flex items-baseline gap-0.5">
+                <span className="opacity-60">Montant :</span>{" "}
+                <span className="font-semibold">{montantCharge}</span>{" "}
+                <span className="opacity-50">{deviseCharge ?? deviseTarif}</span>
+              </dd>
+            )}
             <dt className="opacity-70">Charge :</dt>
             <dd className="flex items-baseline gap-0.5">
               <span className="opacity-60">Courant :</span>{" "}
