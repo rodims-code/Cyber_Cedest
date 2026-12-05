@@ -4,8 +4,7 @@ import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { PlancheImprimable } from "@/src/features/jetons/components/planche";
-import { parserPlages } from "@/src/features/jetons/numbering";
-import { formaterNumero } from "@/src/features/jetons/numbering";
+import { formaterNumero, parserPlages } from "@/src/features/jetons/numbering";
 import { Button } from "@/components/ui/button";
 import { PrinterIcon } from "lucide-react";
 import type { JetonLot } from "@/app/db/schema";
@@ -36,8 +35,8 @@ export function PlanchePrint({ lot, numerosFromUrl }: PlanchePrintProps) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="print-root" data-print-root>
+      <div className="print-hide flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-lg font-semibold">Imprimer le lot</h1>
           <p className="text-sm text-muted-foreground">
@@ -55,14 +54,12 @@ export function PlanchePrint({ lot, numerosFromUrl }: PlanchePrintProps) {
         </div>
       </div>
 
-      <div className="print-sheet">
-        <PlancheImprimable
-          lot={lot as JetonLot & { gradient: string }}
-          numeros={numeros}
-        />
-      </div>
+      <PlancheImprimable
+        lot={lot as JetonLot & { gradient: string }}
+        numeros={numeros}
+      />
 
-      <p className="text-xs text-muted-foreground">
+      <p className="print-hide text-xs text-muted-foreground">
         Astuce : dans la boîte d’impression, choisissez « Enregistrer au format
         PDF » comme destination.
       </p>

@@ -454,10 +454,6 @@ export function FormulaireGeneration({ clients, lots }: FormulaireProps) {
                   tarifCourant={c?.tarifCourant ?? clientTarifCourant}
                   tarifGroupe={c?.tarifGroupe ?? clientTarifGroupe}
                   deviseTarif={c?.deviseTarif ?? clientDeviseTarif}
-                  montantCharge={
-                    (c?.montantCharge ?? clientMontantCharge) || undefined
-                  }
-                  deviseCharge={c?.deviseCharge ?? clientDeviseCharge}
                   penalitePerte={c?.penalitePerte ?? clientPenalitePerte}
                   devisePenalite={c?.devisePenalite ?? clientDevisePenalite}
                   gradient={gradientJet}
