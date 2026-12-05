@@ -115,6 +115,8 @@ export async function genererLotAction(
     tarifCourant: number;
     tarifGroupe: number;
     deviseTarif: string;
+    montantCharge: number | null;
+    deviseCharge: string;
     penalitePerte: number;
     devisePenalite: string;
     gradientDefaut: string;
@@ -137,6 +139,8 @@ export async function genererLotAction(
       tarifCourant: c.tarifCourant,
       tarifGroupe: c.tarifGroupe,
       deviseTarif: c.deviseTarif,
+      montantCharge: c.montantCharge,
+      deviseCharge: c.deviseCharge,
       penalitePerte: c.penalitePerte,
       devisePenalite: c.devisePenalite,
       gradientDefaut: c.gradientDefaut,
@@ -149,6 +153,8 @@ export async function genererLotAction(
       tarifCourant: client.tarifCourant,
       tarifGroupe: client.tarifGroupe,
       deviseTarif: client.deviseTarif,
+      montantCharge: client.montantCharge ?? null,
+      deviseCharge: client.deviseCharge,
       penalitePerte: client.penalitePerte,
       devisePenalite: client.devisePenalite,
       gradientDefaut: client.gradientDefaut,
@@ -162,6 +168,8 @@ export async function genererLotAction(
       tarifCourant: nouveau.tarifCourant,
       tarifGroupe: nouveau.tarifGroupe,
       deviseTarif: nouveau.deviseTarif,
+      montantCharge: nouveau.montantCharge,
+      deviseCharge: nouveau.deviseCharge,
       penalitePerte: nouveau.penalitePerte,
       devisePenalite: nouveau.devisePenalite,
       gradientDefaut: nouveau.gradientDefaut,
@@ -203,6 +211,8 @@ export async function genererLotAction(
         tarifCourant: clientResolve.tarifCourant,
         tarifGroupe: clientResolve.tarifGroupe,
         deviseTarif: clientResolve.deviseTarif,
+        montantCharge: clientResolve.montantCharge,
+        deviseCharge: clientResolve.deviseCharge,
         penalitePerte: clientResolve.penalitePerte,
         devisePenalite: clientResolve.devisePenalite,
         numeroDebut: debut,
@@ -325,6 +335,8 @@ export async function dupliquerLotAction(
       tarifCourant: lot.tarifCourant,
       tarifGroupe: lot.tarifGroupe,
       deviseTarif: lot.deviseTarif,
+      montantCharge: lot.montantCharge,
+      deviseCharge: lot.deviseCharge,
       penalitePerte: lot.penalitePerte,
       devisePenalite: lot.devisePenalite,
       numeroDebut: debut,

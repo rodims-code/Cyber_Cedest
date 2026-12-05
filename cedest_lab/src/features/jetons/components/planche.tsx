@@ -73,6 +73,8 @@ export function PlancheImprimable({ lot, numeros }: PlancheImprimableProps) {
                   tarifCourant={lot.tarifCourant}
                   tarifGroupe={lot.tarifGroupe}
                   deviseTarif={lot.deviseTarif}
+                  montantCharge={lot.montantCharge}
+                  deviseCharge={lot.deviseCharge}
                   penalitePerte={lot.penalitePerte}
                   devisePenalite={lot.devisePenalite}
                   gradient={gradient}
