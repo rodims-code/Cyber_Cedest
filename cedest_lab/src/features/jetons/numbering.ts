@@ -7,9 +7,19 @@
  * - Deux lots d'un même client ne doivent pas se chevaucher.
  */
 import type { JetonLot } from "@/app/db/schema";
+import { JETONS_PAR_PLANCHE } from "./gradients";
 
 /** Nombre de chiffres minimum pour l'affichage d'un numéro de jeton. */
 export const NUMERO_MIN_CHIFFRES = 3;
+
+/** Découpe une liste de jetons en planches A4, sans planche vide. */
+export function decouperEnPlanches<T>(jetons: readonly T[]): T[][] {
+  const planches: T[][] = [];
+  for (let index = 0; index < jetons.length; index += JETONS_PAR_PLANCHE) {
+    planches.push(jetons.slice(index, index + JETONS_PAR_PLANCHE));
+  }
+  return planches;
+}
 
 /** Formate un numéro sur au moins 3 chiffres (zéros à gauche). */
 export function formaterNumero(numero: number): string {
