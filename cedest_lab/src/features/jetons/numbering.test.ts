@@ -10,6 +10,7 @@ import {
   plageLot,
   parserPlages,
   QUANTITE_MAX_PAR_LOT,
+  decouperEnPlanches,
 } from "./numbering";
 
 interface JetonLot {
@@ -65,6 +66,21 @@ describe("formaterNumero", () => {
     assert.equal(formaterNumero(37), "037");
     assert.equal(formaterNumero(100), "100");
     assert.equal(formaterNumero(1000), "1000");
+  });
+});
+
+describe("decouperEnPlanches", () => {
+  it("découpe les listes en groupes de 18 sans planche vide", () => {
+    const tailles = (quantite: number) =>
+      decouperEnPlanches(Array.from({ length: quantite }, (_, index) => index))
+        .map((planche) => planche.length);
+
+    assert.deepEqual(tailles(0), []);
+    assert.deepEqual(tailles(1), [1]);
+    assert.deepEqual(tailles(18), [18]);
+    assert.deepEqual(tailles(19), [18, 1]);
+    assert.deepEqual(tailles(36), [18, 18]);
+    assert.deepEqual(tailles(100), [18, 18, 18, 18, 18, 10]);
   });
 });
 
