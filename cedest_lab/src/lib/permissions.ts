@@ -21,7 +21,8 @@ export type PageKey =
   | "caisse"
   | "paie"
   | "formations"
-  | "parametres";
+  | "parametres"
+  | "jetons";
 
 const PAGE_ACCESS: Record<Role, readonly PageKey[]> = {
   gerant: [
@@ -35,8 +36,9 @@ const PAGE_ACCESS: Record<Role, readonly PageKey[]> = {
     "paie",
     "formations",
     "parametres",
+    "jetons",
   ],
-  operateur: ["dashboard", "mon-espace", "demandes", "pointage", "caisse"],
+  operateur: ["dashboard", "mon-espace", "demandes", "pointage", "caisse", "jetons"],
   technicien: ["dashboard", "mon-espace", "demandes", "pointage"],
 };
 
@@ -103,4 +105,9 @@ export function canCancelCaisse(
     return actorId === entrySaisiPar && entryDate === todayIso;
   }
   return false;
+}
+
+/** Le gérant et l'opérateur peuvent gérer les jetons de charge ; le technicien non. */
+export function canManageJetons(role: Role): boolean {
+  return role === "gerant" || role === "operateur";
 }
