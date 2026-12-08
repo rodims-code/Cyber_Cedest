@@ -8,6 +8,8 @@ import { getLeadsForRole } from "@/features/leads/queries";
 import {
   getMyHoursSummary,
   getMyPointages,
+  getPointageValidationCount,
+  getMyPointageValidationCount,
   getOpenPointageForUser,
 } from "@/features/pointage/queries";
 import {
@@ -54,13 +56,23 @@ export async function getMonEspace(
   const days = getWorkWeekDays(weekStartIso);
   const todayIndex = getWeekdayIndex(todayIso);
 
-  const [personalShifts, leadsResult, openPointage, hoursSummary, latestPointages] =
+  const [
+    personalShifts,
+    leadsResult,
+    openPointage,
+    hoursSummary,
+    latestPointages,
+    pendingPointageCount,
+  ] =
     await Promise.all([
       getPersonalWeekShifts(userId, weekStartIso),
       getLeadsForRole(role),
       getOpenPointageForUser(userId),
       getMyHoursSummary(userId, weekStartIso),
       getMyPointages(userId, 1),
+      role === "gerant"
+        ? getPointageValidationCount()
+        : getMyPointageValidationCount(userId),
     ]);
 
   const shiftsByDate = new Map(
@@ -77,8 +89,7 @@ export async function getMonEspace(
             fonction: shift.fonction,
           }
         : null,
-      // Les heures viennent des pointages réels du jour, pas du planning :
-      // les horaires des postes ne sont pas encore définis dans le README.
+      // Seuls les pointages terminés et validés alimentent les heures.
       hours: hoursSummary.weekByDate.get(date) ?? 0,
     };
   });
@@ -110,7 +121,7 @@ export async function getMonEspace(
     pointage,
     monthHours: hoursSummary.monthHours,
     pending: {
-      heuresAValider: 0,
+      heuresAValider: pendingPointageCount,
       nouvellesDemandes: leadsResult.leads.filter((lead) => lead.status === "nouveau")
         .length,
       caisseManquante: [],

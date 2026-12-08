@@ -1,8 +1,18 @@
-import { ALL_SITES_LABEL } from "@/lib/site-constants";
+import { and, eq, gte, isNotNull, lte } from "drizzle-orm";
+
+import { db } from "@/app/db";
+import { pointages, shifts, sites, user } from "@/app/db/schema";
 import {
   getActiveSiteById,
-  getAllActiveSites,
 } from "@/features/sites/queries";
+import { ALL_SITES_LABEL } from "@/lib/site-constants";
+import {
+  diffHeures,
+  getKinshasaMonthEndIso,
+  getKinshasaMonthStartIso,
+  getKinshasaWeekStartIso,
+  getWorkWeekDays,
+} from "@/lib/time";
 
 export type HeuresEntry = {
   id: string;
@@ -22,160 +32,141 @@ export type HeuresSemaine = {
   totalMois: number;
 };
 
-type HeuresTemplate = Omit<HeuresEntry, "id" | "site">;
-
-/**
- * Relevés d'heures de démonstration par site.
- * Les montants de paie ne sont pas calculés tant que la formule de rémunération
- * n'est pas validée ; seules les heures sont exposées ici.
- */
-const HEURES_TEMPLATES: Record<string, HeuresTemplate[]> = {
-  KIMIALA: [
-    {
-      employe: "Christelle M.",
-      fonction: "Opérateur",
-      heuresSemaine: 44,
-      heuresMois: 176,
-    },
-    {
-      employe: "Jean K.",
-      fonction: "Appui",
-      heuresSemaine: 40,
-      heuresMois: 160,
-    },
-    {
-      employe: "Patrick L.",
-      fonction: "Opérateur",
-      heuresSemaine: 36,
-      heuresMois: 144,
-    },
-    {
-      employe: "Mireille N.",
-      fonction: "Opérateur",
-      heuresSemaine: 40,
-      heuresMois: 160,
-    },
-    {
-      employe: "Esther M.",
-      fonction: "Opérateur",
-      heuresSemaine: 32,
-      heuresMois: 128,
-    },
-    {
-      employe: "Gédéon T.",
-      fonction: "Appui",
-      heuresSemaine: 40,
-      heuresMois: 160,
-    },
-    {
-      employe: "Nadine K.",
-      fonction: "Opérateur",
-      heuresSemaine: 40,
-      heuresMois: 160,
-    },
-  ],
-  SHELL: [
-    {
-      employe: "Sarah T.",
-      fonction: "Technicien",
-      heuresSemaine: 40,
-      heuresMois: 160,
-    },
-    {
-      employe: "David N.",
-      fonction: "Technicien",
-      heuresSemaine: 40,
-      heuresMois: 160,
-    },
-    {
-      employe: "Michel B.",
-      fonction: "Appui",
-      heuresSemaine: 36,
-      heuresMois: 144,
-    },
-    {
-      employe: "Rachel K.",
-      fonction: "Technicien",
-      heuresSemaine: 40,
-      heuresMois: 160,
-    },
-    {
-      employe: "Paul M.",
-      fonction: "Appui",
-      heuresSemaine: 24,
-      heuresMois: 96,
-    },
-  ],
+type ApprovedPointage = {
+  userId: string;
+  employe: string;
+  role: string;
+  siteId: string;
+  site: string;
+  fonction: "operateur" | "appui" | null;
+  arrivee: Date;
+  depart: Date;
 };
 
-function templateForSite(nom: string): HeuresTemplate[] {
-  const normalized = nom.trim().toUpperCase();
+async function getApprovedPointages(
+  start: string,
+  end: string,
+  siteId: string | null
+): Promise<ApprovedPointage[]> {
+  const rows = await db
+    .select({
+      userId: pointages.userId,
+      employe: user.name,
+      role: user.role,
+      siteId: sites.id,
+      site: sites.nom,
+      fonction: shifts.fonction,
+      arrivee: pointages.arrivee,
+      depart: pointages.depart,
+    })
+    .from(pointages)
+    .innerJoin(user, eq(pointages.userId, user.id))
+    .innerJoin(sites, eq(pointages.siteId, sites.id))
+    .leftJoin(
+      shifts,
+      and(
+        eq(shifts.userId, pointages.userId),
+        eq(shifts.date, pointages.jour)
+      )
+    )
+    .where(
+      and(
+        gte(pointages.jour, start),
+        lte(pointages.jour, end),
+        isNotNull(pointages.depart),
+        isNotNull(pointages.valideLe),
+        eq(pointages.aVerifier, false),
+        eq(pointages.doublon, false),
+        eq(sites.actif, true),
+        siteId ? eq(pointages.siteId, siteId) : undefined
+      )
+    );
 
-  if (normalized.includes("KIMIALA")) {
-    return HEURES_TEMPLATES.KIMIALA;
-  }
-
-  if (normalized.includes("SHELL")) {
-    return HEURES_TEMPLATES.SHELL;
-  }
-
-  return [];
+  return rows.flatMap((row) =>
+    row.depart
+      ? [{
+          ...row,
+          role: String(row.role),
+          depart: row.depart,
+        }]
+      : []
+  );
 }
 
-function buildHeuresSemaine(
-  siteId: string | null,
-  siteNom: string,
-  isAll: boolean,
-  sources: { site: string; template: HeuresTemplate[] }[]
-): HeuresSemaine {
-  const entries: HeuresEntry[] = sources.flatMap(({ site, template }) =>
-    template.map((entry, index) => ({
-      id: `${site}-${index}`,
-      site,
-      ...entry,
-    }))
-  );
+function fallbackFonction(role: string): string {
+  if (role === "technicien") return "Technicien";
+  if (role === "gerant") return "Gérant";
+  return "Opérateur";
+}
 
-  return {
-    siteId,
-    siteNom,
-    isAll,
-    entries,
-    totalSemaine: entries.reduce(
-      (sum, entry) => sum + entry.heuresSemaine,
-      0
-    ),
-    totalMois: entries.reduce((sum, entry) => sum + entry.heuresMois, 0),
-  };
+function buildEntries(
+  weekRows: ApprovedPointage[],
+  monthRows: ApprovedPointage[]
+): HeuresEntry[] {
+  const grouped = new Map<string, HeuresEntry>();
+
+  for (const [rows, period] of [
+    [weekRows, "week"],
+    [monthRows, "month"],
+  ] as const) {
+    for (const row of rows) {
+      const id = `${row.userId}:${row.siteId}`;
+      const current = grouped.get(id) ?? {
+        id,
+        site: row.site,
+        employe: row.employe,
+        fonction: row.fonction === "appui" ? "Appui" : fallbackFonction(row.role),
+        heuresSemaine: 0,
+        heuresMois: 0,
+      };
+      if (period === "week") {
+        current.heuresSemaine += diffHeures(row.arrivee, row.depart);
+      } else {
+        current.heuresMois += diffHeures(row.arrivee, row.depart);
+      }
+      grouped.set(id, current);
+    }
+  }
+
+  return [...grouped.values()];
 }
 
 /**
- * Récupère les heures de la semaine filtrées par site.
+ * Récupère uniquement les heures clôturées et validées par le gérant.
  * `siteId === null` correspond à la vue cumulée du gérant.
  */
 export async function getHeuresSemaine(
   siteId: string | null
 ): Promise<HeuresSemaine> {
-  if (siteId === null) {
-    const activeSites = await getAllActiveSites();
-
-    return buildHeuresSemaine(
-      null,
-      ALL_SITES_LABEL,
-      true,
-      activeSites.map((site) => ({
-        site: site.nom,
-        template: templateForSite(site.nom),
-      }))
-    );
+  const site = siteId ? await getActiveSiteById(siteId) : null;
+  if (siteId && !site) {
+    return {
+      siteId,
+      siteNom: "Site indisponible",
+      isAll: false,
+      entries: [],
+      totalSemaine: 0,
+      totalMois: 0,
+    };
   }
 
-  const site = await getActiveSiteById(siteId);
-  if (!site) {
-    return buildHeuresSemaine(siteId, "Site indisponible", false, []);
-  }
-
-  return buildHeuresSemaine(site.id, site.nom, false, [
-    { site: site.nom, template: templateForSite(site.nom) },
+  const weekDays = getWorkWeekDays(getKinshasaWeekStartIso());
+  const [weekRows, monthRows] = await Promise.all([
+    getApprovedPointages(weekDays[0], weekDays[weekDays.length - 1], siteId),
+    getApprovedPointages(
+      getKinshasaMonthStartIso(),
+      getKinshasaMonthEndIso(),
+      siteId
+    ),
   ]);
+  const entries = buildEntries(weekRows, monthRows);
+
+  return {
+    siteId: site?.id ?? null,
+    siteNom: site?.nom ?? ALL_SITES_LABEL,
+    isAll: siteId === null,
+    entries,
+    totalSemaine: entries.reduce((sum, entry) => sum + entry.heuresSemaine, 0),
+    totalMois: entries.reduce((sum, entry) => sum + entry.heuresMois, 0),
+  };
 }

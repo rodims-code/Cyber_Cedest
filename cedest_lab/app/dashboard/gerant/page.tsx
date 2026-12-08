@@ -22,6 +22,7 @@ import { getCurrentSite } from "@/lib/current-site";
 import { formatMontant } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { requireRole } from "@/lib/session";
+import { assurerPointagesAJour } from "@/features/pointage/auto-close";
 import { getDashboardStats } from "@/features/dashboard/queries";
 import { NoSiteAssigned } from "@/features/sites/components/no-site-assigned";
 import { WhatsAppClicksCard } from "@/features/leads/components/whatsapp-clicks-card";
@@ -30,6 +31,7 @@ export const dynamic = "force-dynamic";
 
 export default async function GerantOverviewPage() {
   await requireRole(["gerant"]);
+  await assurerPointagesAJour();
 
   const currentSite = await getCurrentSite();
   if (!currentSite.isAll && !currentSite.id) {

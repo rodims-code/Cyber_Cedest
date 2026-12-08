@@ -2,8 +2,10 @@
  * Point d'entrée unique des notifications : `notify(event)`.
  */
 import { db } from "@/app/db";
-import { notifications } from "@/app/db/schema";
+import { notifications, user } from "@/app/db/schema";
 import type { LeadType } from "@/lib/permissions";
+import { isRole } from "@/lib/permissions";
+import { eq } from "drizzle-orm";
 import {
   NOTIFICATION_CATALOG,
   leadNotificationType,
@@ -20,13 +22,29 @@ export async function notify(event: NotifyEvent): Promise<NotifyResult> {
   const site = await resolveSite(event.siteRef);
   const siteNom = site?.nom ?? data.siteNom ?? null;
 
-  const recipients = await resolveRecipients(
-    entry.recipients,
-    site?.id ?? null,
-    event.actorId ?? null
-  );
+  const recipients = event.targetUserId
+    ? await db
+        .select({ id: user.id, role: user.role })
+        .from(user)
+        .where(eq(user.id, event.targetUserId))
+        .then((rows) =>
+          rows
+            .filter((recipient) => isRole(recipient.role))
+            .map((recipient) => ({
+              id: recipient.id,
+              role: isRole(recipient.role) ? recipient.role : null,
+            }))
+        )
+    : await resolveRecipients(
+        entry.recipients,
+        site?.id ?? null,
+        event.actorId ?? null
+      );
 
   if (recipients.length === 0) {
+    if (event.targetUserId) {
+      throw new Error(`Destinataire de notification introuvable : ${event.targetUserId}`);
+    }
     return { created: 0 };
   }
 
@@ -42,9 +60,13 @@ export async function notify(event: NotifyEvent): Promise<NotifyResult> {
     priorite: entry.priorite,
   }));
 
-  await db.insert(notifications).values(rows);
+  const inserted = await db
+    .insert(notifications)
+    .values(rows)
+    .onConflictDoNothing()
+    .returning({ id: notifications.id });
 
-  return { created: rows.length };
+  return { created: inserted.length };
 }
 
 /** Comme `notify`, mais avale l'erreur (logge seulement). */

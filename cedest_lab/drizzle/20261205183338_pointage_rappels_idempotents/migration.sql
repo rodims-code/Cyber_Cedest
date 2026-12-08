@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "notifications_pointage_rappel_unique" ON "notifications" ("user_id","entite_id") WHERE "type" = 'pointage_rappel' AND "entite_id" IS NOT NULL;

@@ -13,6 +13,7 @@ import {
   toggleSiteSchema,
 } from "@/features/sites/schemas";
 import { getAllSitesWithUsage } from "@/features/sites/queries";
+import { validateSiteHours } from "@/lib/pointage-policy";
 
 export type SiteActionState = {
   ok?: boolean;
@@ -179,4 +180,34 @@ export async function toggleSiteAction(
     ok: true,
     message: targetActive ? "Le site a été réactivé." : "Le site a été désactivé.",
   };
+}
+
+export async function saveSiteHoursAction(
+  _prevState: SiteActionState,
+  formData: FormData
+): Promise<SiteActionState> {
+  await requireRole(["gerant"]);
+
+  const id = String(formData.get("id") ?? "").trim();
+  const openingTime = String(formData.get("openingTime") ?? "").trim();
+  const closingTime = String(formData.get("closingTime") ?? "").trim();
+  if (!id) return { error: "Site invalide." };
+
+  if (!openingTime || !closingTime) {
+    return { error: "Saisissez les heures d'ouverture et de fermeture." };
+  }
+
+  const validationError = validateSiteHours(openingTime, closingTime);
+  if (validationError) return { error: validationError };
+
+  const updated = await db
+    .update(sites)
+    .set({ heureOuverture: openingTime, heureFermeture: closingTime })
+    .where(eq(sites.id, id))
+    .returning({ id: sites.id });
+
+  if (updated.length === 0) return { error: "Ce site n'existe pas." };
+
+  revalidateSites();
+  return { ok: true, message: "Les horaires du site ont été enregistrés." };
 }

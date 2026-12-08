@@ -33,6 +33,7 @@ export type NotifyEvent = {
   entite?: { type: string; id: string } | null;
   /** Auteur de l'action : jamais notifié par sa propre action. */
   actorId?: string | null;
+  targetUserId?: string | null;
 };
 
 export type CatalogEntry = {
@@ -94,6 +95,7 @@ export const NOTIFICATION_CATALOG: Record<NotificationType, CatalogEntry> = {
     recipients: "gerant",
     titre: () => "Pointage à valider",
     corps: (data) =>
+      data.detail ??
       `${data.employeNom ?? "Un employé"} — pointage à vérifier${
         data.siteNom ? ` à ${data.siteNom}` : ""
       }.`,

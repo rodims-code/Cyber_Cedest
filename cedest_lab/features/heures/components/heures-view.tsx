@@ -1,7 +1,6 @@
 import {
   BriefcaseIcon,
   ClockIcon,
-  TimerIcon,
   TrophyIcon,
   UsersIcon,
 } from "lucide-react";
@@ -79,7 +78,7 @@ export function HeuresView({
               </h2>
 
               <p className="mt-3 text-sm text-muted-foreground">
-                Heures enregistrées pour la période en cours.
+                Heures validées pour la période en cours.
               </p>
             </div>
 
@@ -311,7 +310,7 @@ export function HeuresView({
 
                         <p className="text-xs text-muted-foreground">
                           {Math.round(progress)}% de
-                          l'objectif mensuel (220h)
+                          l&apos;objectif mensuel (220h)
                         </p>
                       </div>
 

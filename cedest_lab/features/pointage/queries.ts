@@ -1,4 +1,15 @@
-import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+} from "drizzle-orm";
 
 import { db } from "@/app/db";
 import { pointages, shifts, sites, user } from "@/app/db/schema";
@@ -9,6 +20,7 @@ import type { Role } from "@/lib/permissions";
 import {
   diffHeures,
   formatDateLongueIso,
+  getKinshasaDateTime,
   formatHeureKinshasa,
   getKinshasaDateIso,
   getKinshasaMonthEndIso,
@@ -27,6 +39,10 @@ export type PointageEntry = {
   depart: string | null;
   statut: PointageStatut;
   heures: number;
+  aVerifier: boolean;
+  departAuto: boolean;
+  doublon: boolean;
+  valide: boolean;
 };
 
 export type PointageJour = {
@@ -60,12 +76,30 @@ export type MyPointage = {
   departLabel: string | null;
   heures: number;
   enCours: boolean;
+  aVerifier: boolean;
+  departAuto: boolean;
+  doublon: boolean;
+  autoVu: boolean;
 };
 
 export type MyPointageHours = {
   date: string;
   heures: number;
   enCours: boolean;
+};
+
+export type PointageToReview = {
+  id: number;
+  date: string;
+  siteId: string;
+  siteNom: string;
+  employe: string;
+  arriveeIso: string;
+  departIso: string | null;
+  departAuto: boolean;
+  autoVu: boolean;
+  doublon: boolean;
+  motifCorrection: string | null;
 };
 
 const fonctionLabels = {
@@ -85,12 +119,18 @@ export async function getOpenPointageForUser(
       id: pointages.id,
       siteId: pointages.siteId,
       siteNom: sites.nom,
-      date: pointages.date,
+      date: pointages.jour,
       arrivee: pointages.arrivee,
     })
     .from(pointages)
     .innerJoin(sites, eq(pointages.siteId, sites.id))
-    .where(and(eq(pointages.userId, userId), isNull(pointages.depart)))
+    .where(
+      and(
+        eq(pointages.userId, userId),
+        eq(pointages.statut, "en_cours"),
+        isNull(pointages.depart)
+      )
+    )
     .orderBy(desc(pointages.arrivee))
     .limit(1);
 
@@ -115,10 +155,16 @@ export async function getMyPointages(
   const rows = await db
     .select({
       id: pointages.id,
-      date: pointages.date,
+      date: pointages.jour,
       siteNom: sites.nom,
       arrivee: pointages.arrivee,
       depart: pointages.depart,
+      statut: pointages.statut,
+      aVerifier: pointages.aVerifier,
+      departAuto: pointages.departAuto,
+      autoVu: pointages.autoVu,
+      valideLe: pointages.valideLe,
+      doublon: pointages.doublon,
     })
     .from(pointages)
     .innerJoin(sites, eq(pointages.siteId, sites.id))
@@ -127,15 +173,23 @@ export async function getMyPointages(
     .limit(limit);
 
   return rows.map((row) => {
-    const end = row.depart ?? new Date();
+    const valide =
+      row.depart !== null &&
+      row.valideLe !== null &&
+      !row.aVerifier &&
+      !row.doublon;
     return {
       id: row.id,
       date: row.date,
       siteNom: row.siteNom,
       arriveeLabel: formatHeureKinshasa(row.arrivee),
       departLabel: row.depart ? formatHeureKinshasa(row.depart) : null,
-      heures: diffHeures(row.arrivee, end),
-      enCours: row.depart === null,
+      heures: valide && row.depart ? diffHeures(row.arrivee, row.depart) : 0,
+      enCours: row.statut === "en_cours" && row.depart === null,
+      aVerifier: row.aVerifier,
+      departAuto: row.departAuto,
+      doublon: row.doublon,
+      autoVu: row.autoVu,
     };
   });
 }
@@ -147,32 +201,38 @@ async function getMyPointageHoursBetween(
 ): Promise<MyPointageHours[]> {
   const rows = await db
     .select({
-      date: pointages.date,
+      date: pointages.jour,
       arrivee: pointages.arrivee,
       depart: pointages.depart,
+      aVerifier: pointages.aVerifier,
+      doublon: pointages.doublon,
+      valideLe: pointages.valideLe,
     })
     .from(pointages)
     .where(
       and(
         eq(pointages.userId, userId),
-        gte(pointages.date, startIso),
-        lte(pointages.date, endIso)
+        gte(pointages.jour, startIso),
+        lte(pointages.jour, endIso),
+        isNotNull(pointages.depart),
+        isNotNull(pointages.valideLe),
+        eq(pointages.aVerifier, false),
+        eq(pointages.doublon, false)
       )
     );
 
-  return rows.map((row) => {
-    const end = row.depart ?? new Date();
-    return {
+  return rows.flatMap((row) => {
+    if (!row.depart || !row.valideLe || row.aVerifier || row.doublon) return [];
+    return [{
       date: row.date,
-      heures: diffHeures(row.arrivee, end),
-      enCours: row.depart === null,
-    };
+      heures: diffHeures(row.arrivee, row.depart),
+      enCours: false,
+    }];
   });
 }
 
 /**
- * Heures personnelles de la semaine et du mois.
- * Les pointages ouverts comptent jusqu'à l'instant du rendu serveur.
+ * Heures personnelles validées par le gérant, semaine et mois.
  */
 export async function getMyHoursSummary(
   userId: string,
@@ -207,8 +267,7 @@ export async function getMyHoursSummary(
  * Pointages du jour pour un site, ou pour tous les sites actifs.
  *
  * Les employés planifiés aujourd'hui mais sans pointage sont ajoutés en
- * « absent ». Le retard reste à 0 tant que les horaires d'un poste ne sont pas
- * définis dans le README.
+ * « absent ». Les arrivées postérieures à l'ouverture du site sont en retard.
  */
 export async function getPointagesDuJour(
   siteId: string | null
@@ -226,6 +285,12 @@ export async function getPointagesDuJour(
         fonction: shifts.fonction,
         arrivee: pointages.arrivee,
         depart: pointages.depart,
+        aVerifier: pointages.aVerifier,
+        departAuto: pointages.departAuto,
+        autoVu: pointages.autoVu,
+        valideLe: pointages.valideLe,
+        doublon: pointages.doublon,
+        heureOuverture: sites.heureOuverture,
       })
       .from(pointages)
       .innerJoin(user, eq(pointages.userId, user.id))
@@ -234,12 +299,12 @@ export async function getPointagesDuJour(
         shifts,
         and(
           eq(shifts.userId, pointages.userId),
-          eq(shifts.date, pointages.date)
+          eq(shifts.date, pointages.jour)
         )
       )
       .where(
         and(
-          eq(pointages.date, todayIso),
+          eq(pointages.jour, todayIso),
           eq(sites.actif, true),
           siteId ? eq(pointages.siteId, siteId) : undefined
         )
@@ -272,7 +337,11 @@ export async function getPointagesDuJour(
   );
 
   const entries: PointageEntry[] = pointageRows.map((row) => {
-    const end = row.depart ?? new Date();
+    const valide =
+      row.depart !== null &&
+      row.valideLe !== null &&
+      !row.aVerifier &&
+      !row.doublon;
     return {
       id: String(row.id),
       site: row.siteNom,
@@ -280,8 +349,17 @@ export async function getPointagesDuJour(
       fonction: row.fonction ? fonctionLabels[row.fonction] : "—",
       arrivee: formatHeureKinshasa(row.arrivee),
       depart: row.depart ? formatHeureKinshasa(row.depart) : null,
-      statut: "present",
-      heures: diffHeures(row.arrivee, end),
+      statut:
+        row.heureOuverture &&
+        row.arrivee > getKinshasaDateTime(todayIso, row.heureOuverture)
+          ? "retard"
+          : "present",
+      heures: valide && row.depart ? diffHeures(row.arrivee, row.depart) : 0,
+      aVerifier: row.aVerifier,
+      departAuto: row.departAuto,
+      autoVu: row.autoVu,
+      doublon: row.doublon,
+      valide,
     };
   });
 
@@ -296,6 +374,10 @@ export async function getPointagesDuJour(
       depart: null,
       statut: "absent",
       heures: 0,
+      aVerifier: false,
+      departAuto: false,
+      doublon: false,
+      valide: false,
     });
   }
 
@@ -307,6 +389,7 @@ export async function getPointagesDuJour(
   });
 
   const presents = entries.filter((entry) => entry.statut === "present").length;
+  const retards = entries.filter((entry) => entry.statut === "retard").length;
   const absents = entries.filter((entry) => entry.statut === "absent").length;
   const heures = entries.reduce((total, entry) => total + entry.heures, 0);
 
@@ -318,11 +401,74 @@ export async function getPointagesDuJour(
     entries,
     totals: {
       presents,
-      retards: 0,
+      retards,
       absents,
       heures,
     },
   };
+}
+
+export async function getPointagesToReview(
+  limit = 100
+): Promise<PointageToReview[]> {
+  const rows = await db
+    .select({
+      id: pointages.id,
+      date: pointages.jour,
+      siteId: pointages.siteId,
+      siteNom: sites.nom,
+      employe: user.name,
+      arrivee: pointages.arrivee,
+      depart: pointages.depart,
+      departAuto: pointages.departAuto,
+      autoVu: pointages.autoVu,
+      doublon: pointages.doublon,
+      motifCorrection: pointages.motifCorrection,
+    })
+    .from(pointages)
+    .innerJoin(user, eq(pointages.userId, user.id))
+    .innerJoin(sites, eq(pointages.siteId, sites.id))
+    .where(and(eq(pointages.aVerifier, true), isNull(pointages.valideLe)))
+    .orderBy(asc(pointages.jour), asc(pointages.arrivee))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    id: row.id,
+    date: row.date,
+    siteId: row.siteId,
+    siteNom: row.siteNom,
+    employe: row.employe,
+    arriveeIso: row.arrivee.toISOString(),
+    departIso: row.depart?.toISOString() ?? null,
+    departAuto: row.departAuto,
+    autoVu: row.autoVu,
+    doublon: row.doublon,
+    motifCorrection: row.motifCorrection,
+  }));
+}
+
+export async function getPointageValidationCount(): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(pointages)
+    .where(and(eq(pointages.aVerifier, true), isNull(pointages.valideLe)));
+  return row?.total ?? 0;
+}
+
+export async function getMyPointageValidationCount(
+  userId: string
+): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(pointages)
+    .where(
+      and(
+        eq(pointages.userId, userId),
+        eq(pointages.aVerifier, true),
+        isNull(pointages.valideLe)
+      )
+    );
+  return row?.total ?? 0;
 }
 
 /** Totaux légers pour la carte « Pointages du jour » du tableau de bord. */
