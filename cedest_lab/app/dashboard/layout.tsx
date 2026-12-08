@@ -9,6 +9,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { MAX_SITES } from "@/config/site";
 import { getSelectableSites } from "@/lib/current-site";
 import { getNewLeadsCountForRole } from "@/features/leads/queries";
+import { getPointageValidationCount } from "@/features/pointage/queries";
 import { readEffectsCookie } from "@/src/lib/display-preferences";
 import { DashboardEffectsShell } from "@/components/DashboardEffectsShell";
 
@@ -33,7 +34,10 @@ export default async function DashboardLayout({
   const effectiveRole = role;
   const siteCount = sites.length - (canSelectAll ? 1 : 0);
   const canAddSite = role === "gerant" && siteCount < MAX_SITES;
-  const newLeadsCount = await getNewLeadsCountForRole(role);
+  const [newLeadsCount, pointageValidationCount] = await Promise.all([
+    getNewLeadsCountForRole(role),
+    role === "gerant" ? getPointageValidationCount() : Promise.resolve(0),
+  ]);
 
   return (
     <SidebarProvider
@@ -55,6 +59,7 @@ export default async function DashboardLayout({
           siteCount={siteCount}
           maxSites={MAX_SITES}
           newLeadsCount={newLeadsCount}
+          pointageValidationCount={pointageValidationCount}
         />
         <SidebarInset className="z-10 !bg-background/45 backdrop-blur-2xl">
           <SiteHeader

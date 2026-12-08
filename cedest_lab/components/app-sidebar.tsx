@@ -22,6 +22,7 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
+  SidebarMenuBadge,
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
@@ -37,6 +38,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   siteCount?: number;
   maxSites?: number;
   newLeadsCount?: number;
+  pointageValidationCount?: number;
 }
 
 export function AppSidebar({
@@ -47,6 +49,7 @@ export function AppSidebar({
   siteCount = 0,
   maxSites = 2,
   newLeadsCount = 0,
+  pointageValidationCount = 0,
   className,
   ...props
 }: AppSidebarProps) {
@@ -104,6 +107,9 @@ export function AppSidebar({
                       <item.icon />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
+                    {item.page === "pointage" && pointageValidationCount > 0 ? (
+                      <SidebarMenuBadge>{pointageValidationCount}</SidebarMenuBadge>
+                    ) : null}
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>

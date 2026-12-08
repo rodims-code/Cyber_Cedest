@@ -1,0 +1,501 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "7f976bd2-376c-4a9c-a26d-6fd8249685b0",
+  "prevIds": [
+    "34cf959b-82ee-400c-9905-2bfb9c44774b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "pointage_statut"
+      ],
+      "writes": [
+        "s|enum|public.pointage_statut",
+        "n|enum|public.pointage_statut",
+        "e|enum|public.pointage_statut",
+        "n|type|public.pointage_statut"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sites",
+        "heure_ouverture"
+      ],
+      "writes": [
+        "s|col|public.sites.heure_ouverture",
+        "n|col|public.sites.heure_ouverture",
+        "e|col|public.sites.heure_ouverture"
+      ],
+      "reads": [
+        "n|tbl|public.sites",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sites",
+        "heure_fermeture"
+      ],
+      "writes": [
+        "s|col|public.sites.heure_fermeture",
+        "n|col|public.sites.heure_fermeture",
+        "e|col|public.sites.heure_fermeture"
+      ],
+      "reads": [
+        "n|tbl|public.sites",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "pointages",
+        "jour"
+      ],
+      "writes": [
+        "s|col|public.pointages.jour",
+        "n|col|public.pointages.jour",
+        "e|col|public.pointages.jour"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "pointages",
+        "statut"
+      ],
+      "writes": [
+        "s|col|public.pointages.statut",
+        "n|col|public.pointages.statut",
+        "e|col|public.pointages.statut"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public",
+        "n|enum|public.pointage_statut"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "pointages",
+        "depart_auto"
+      ],
+      "writes": [
+        "s|col|public.pointages.depart_auto",
+        "n|col|public.pointages.depart_auto",
+        "e|col|public.pointages.depart_auto"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "pointages",
+        "a_verifier"
+      ],
+      "writes": [
+        "s|col|public.pointages.a_verifier",
+        "n|col|public.pointages.a_verifier",
+        "e|col|public.pointages.a_verifier"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "pointages",
+        "doublon"
+      ],
+      "writes": [
+        "s|col|public.pointages.doublon",
+        "n|col|public.pointages.doublon",
+        "e|col|public.pointages.doublon"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "pointages",
+        "auto_vu"
+      ],
+      "writes": [
+        "s|col|public.pointages.auto_vu",
+        "n|col|public.pointages.auto_vu",
+        "e|col|public.pointages.auto_vu"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pointages",
+        "pointages_user_open_unique"
+      ],
+      "writes": [
+        "s|idx|public.pointages_user_open_unique",
+        "n|idx|public.pointages_user_open_unique",
+        "e|idx|public.pointages_user_open_unique",
+        "n|rel|public.pointages_user_open_unique"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public",
+        "n|col|public.pointages.user_id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "4658d3ab6c85688b"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pointages",
+        "pointages_statut_jour_idx"
+      ],
+      "writes": [
+        "s|idx|public.pointages_statut_jour_idx",
+        "n|idx|public.pointages_statut_jour_idx",
+        "e|idx|public.pointages_statut_jour_idx",
+        "n|rel|public.pointages_statut_jour_idx"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public",
+        "n|col|public.pointages.statut",
+        "n|col|public.pointages.jour"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pointages",
+        "pointages_a_verifier_jour_idx"
+      ],
+      "writes": [
+        "s|idx|public.pointages_a_verifier_jour_idx",
+        "n|idx|public.pointages_a_verifier_jour_idx",
+        "e|idx|public.pointages_a_verifier_jour_idx",
+        "n|rel|public.pointages_a_verifier_jour_idx"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public",
+        "n|col|public.pointages.a_verifier",
+        "n|col|public.pointages.jour"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pointages",
+        "pointages_user_jour_unique"
+      ],
+      "writes": [
+        "s|idx|public.pointages_user_jour_unique",
+        "n|idx|public.pointages_user_jour_unique",
+        "e|idx|public.pointages_user_jour_unique",
+        "n|rel|public.pointages_user_jour_unique"
+      ],
+      "reads": [
+        "n|tbl|public.pointages",
+        "n|sch|public",
+        "n|col|public.pointages.user_id",
+        "n|col|public.pointages.jour"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "pointage_statut",
+        "values": [
+          "en_cours",
+          "termine",
+          "a_verifier"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sites",
+        "name": "heure_ouverture",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sites",
+        "name": "heure_fermeture",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "jour",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "statut",
+        "type": "pointage_statut",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'en_cours'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "depart_auto",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "a_verifier",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "doublon",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "auto_vu",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "pointages_statut_jour_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "statut",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "jour",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "pointages_a_verifier_jour_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "a_verifier",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "jour",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pointages",
+        "name": "pointages_user_jour_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "jour",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"doublon\" = false",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"pointages_user_open_unique\"]",
+      "set": {
+        "where": "\"depart\" IS NULL"
+      }
+    }
+  ]
+}

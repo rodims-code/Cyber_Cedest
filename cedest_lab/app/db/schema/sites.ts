@@ -13,6 +13,8 @@ export const sites = pgTable("sites", {
     .$defaultFn(() => crypto.randomUUID()),
   nom: text("nom").notNull().unique(),
   actif: boolean("actif").notNull().default(true),
+  heureOuverture: text("heure_ouverture"),
+  heureFermeture: text("heure_fermeture"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

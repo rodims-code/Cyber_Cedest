@@ -13,6 +13,7 @@
  * - les lues de plus de 30 jours pourront être purgées plus tard : pas de
  *   tâche planifiée ici, seul l'index sert la future purge.
  */
+import { sql } from "drizzle-orm";
 import {
   index,
   integer,
@@ -20,6 +21,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import { user } from "../../../app/db/schema/auth";
@@ -60,6 +62,11 @@ export const notifications = pgTable(
       table.luLe,
       table.createdAt
     ),
+    uniqueIndex("notifications_pointage_rappel_unique")
+      .on(table.userId, table.entiteId)
+      .where(
+        sql`${table.type} = 'pointage_rappel' AND ${table.entiteId} IS NOT NULL`
+      ),
   ]
 );
 

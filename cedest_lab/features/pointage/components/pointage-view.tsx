@@ -1,3 +1,4 @@
+import * as React from "react";
 import { ClockIcon, UserCheckIcon, UserXIcon, UsersIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,10 @@ import type {
   PointageStatut,
 } from "@/features/pointage/queries";
 import { formatDuree, formatDateCourteIso } from "@/lib/time";
+import {
+  AutoCloseAcknowledgement,
+  CorrectionRequestForm,
+} from "@/features/pointage/components/pointage-review";
 
 function formatHeures(heures: number): string {
   const h = Math.floor(heures);
@@ -90,8 +95,7 @@ export function PointageView({ data }: { data: PointageJour }) {
               {data.totals.retards}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Toujours à 0 : les horaires des postes ne sont pas encore
-              définis.
+              Arrivées après l&apos;heure d&apos;ouverture configurée
             </p>
           </CardContent>
         </Card>
@@ -133,7 +137,7 @@ export function PointageView({ data }: { data: PointageJour }) {
         <CardHeader>
           <CardTitle>Détail des pointages</CardTitle>
           <CardDescription>
-            Arrivées, départs et heures validées pour chaque employé.
+            Les heures ne sont comptabilisées qu&apos;après validation du gérant.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -152,6 +156,7 @@ export function PointageView({ data }: { data: PointageJour }) {
                     <TableHead>Arrivée</TableHead>
                     <TableHead>Départ</TableHead>
                     <TableHead>Statut</TableHead>
+                    <TableHead>Validation</TableHead>
                     <TableHead className="text-right">Heures</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -171,15 +176,28 @@ export function PointageView({ data }: { data: PointageJour }) {
                         {entry.arrivee ?? "—"}
                       </TableCell>
                       <TableCell className="tabular-nums">
-                        {entry.depart ?? "—"}
+                        {entry.depart
+                          ? `${entry.depart}${entry.departAuto ? " · auto" : ""}`
+                          : "—"}
                       </TableCell>
                       <TableCell>
                         <Badge variant={statutVariant(entry.statut)}>
                           {statutLabel(entry.statut)}
                         </Badge>
                       </TableCell>
+                      <TableCell>
+                        {entry.doublon ? (
+                          <Badge variant="destructive">Doublon</Badge>
+                        ) : entry.aVerifier ? (
+                          <Badge variant="outline">À vérifier</Badge>
+                        ) : entry.valide ? (
+                          <Badge variant="secondary">Validé</Badge>
+                        ) : (
+                          "—"
+                        )}
+                      </TableCell>
                       <TableCell className="text-right font-semibold tabular-nums">
-                        {formatHeures(entry.heures)}
+                        {entry.valide ? formatHeures(entry.heures) : "—"}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -194,8 +212,7 @@ export function PointageView({ data }: { data: PointageJour }) {
 }
 
 /**
- * Vue personnelle : l'employé ne voit que ses propres pointages.
- * Aucune action de modification n'est proposée ici.
+ * Vue personnelle : l'employé ne voit et ne corrige que ses propres pointages.
  */
 export function PersonalPointageView({
   pointages,
@@ -256,7 +273,7 @@ export function PersonalPointageView({
         <CardHeader>
           <CardTitle>Pointages récents</CardTitle>
           <CardDescription>
-            Les pointages en cours comptent jusqu&apos;à maintenant.
+            Les heures affichées sont validées par le gérant.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -274,12 +291,14 @@ export function PersonalPointageView({
                     <TableHead>Arrivée</TableHead>
                     <TableHead>Départ</TableHead>
                     <TableHead>Statut</TableHead>
+                    <TableHead>Validation</TableHead>
                     <TableHead className="text-right">Heures</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pointages.map((pointage) => (
-                    <TableRow key={pointage.id}>
+                    <React.Fragment key={pointage.id}>
+                    <TableRow>
                       <TableCell className="whitespace-nowrap font-medium">
                         {formatDateCourteIso(pointage.date)}
                       </TableCell>
@@ -290,19 +309,46 @@ export function PersonalPointageView({
                         {pointage.arriveeLabel}
                       </TableCell>
                       <TableCell className="tabular-nums">
-                        {pointage.departLabel ?? "—"}
+                        {pointage.departLabel
+                          ? `${pointage.departLabel}${pointage.departAuto ? " · auto" : ""}`
+                          : "—"}
+                        {pointage.departAuto && (
+                          <AutoCloseAcknowledgement
+                            pointageId={pointage.id}
+                            seen={pointage.autoVu}
+                          />
+                        )}
                       </TableCell>
                       <TableCell>
                         {pointage.enCours ? (
                           <Badge>En cours</Badge>
+                        ) : pointage.aVerifier ? (
+                          <Badge variant="outline">À vérifier</Badge>
                         ) : (
-                          <Badge variant="secondary">Terminé</Badge>
+                          <Badge variant="secondary">Validé</Badge>
                         )}
                       </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {pointage.enCours
+                          ? "En cours"
+                          : pointage.doublon
+                            ? "Doublon non comptabilisé"
+                          : pointage.aVerifier
+                            ? "En attente"
+                            : "Validé"}
+                      </TableCell>
                       <TableCell className="text-right font-semibold tabular-nums">
-                        {formatDuree(pointage.heures)}
+                        {pointage.heures > 0 ? formatDuree(pointage.heures) : "—"}
                       </TableCell>
                     </TableRow>
+                    {!pointage.enCours && !pointage.aVerifier && (
+                      <TableRow>
+                        <TableCell colSpan={7}>
+                          <CorrectionRequestForm pointageId={pointage.id} />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                    </React.Fragment>
                   ))}
                 </TableBody>
               </Table>

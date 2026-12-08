@@ -5,6 +5,7 @@ import {
   getMyHoursSummary,
   getMyPointages,
   getPointagesDuJour,
+  getPointagesToReview,
   getPunchContextForUser,
 } from "@/features/pointage/queries";
 import { PunchCard } from "@/features/pointage/components/punch-card";
@@ -12,6 +13,7 @@ import {
   PersonalPointageView,
   PointageView,
 } from "@/features/pointage/components/pointage-view";
+import { PointageReviewList } from "@/features/pointage/components/pointage-review";
 
 export async function PointagePage({
   role,
@@ -25,14 +27,16 @@ export async function PointagePage({
 
   if (role === "gerant") {
     const currentSite = await getCurrentSite();
-    const data = await getPointagesDuJour(
-      currentSite.isAll ? null : currentSite.id
-    );
+    const [data, pointagesToReview] = await Promise.all([
+      getPointagesDuJour(currentSite.isAll ? null : currentSite.id),
+      getPointagesToReview(),
+    ]);
 
     return (
       <div className="mx-auto w-full max-w-6xl space-y-6">
         {punchCard}
         <PointageView data={data} />
+        <PointageReviewList pointages={pointagesToReview} />
       </div>
     );
   }

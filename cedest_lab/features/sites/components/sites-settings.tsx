@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import {
   createSiteAction,
   renameSiteAction,
+  saveSiteHoursAction,
   toggleSiteAction,
   type SiteActionState,
 } from "@/features/sites/admin-actions";
@@ -76,7 +77,7 @@ function CreateSiteForm({
     if (state.error) {
       toast.error(state.error);
     }
-  }, [state.ok, state.error]);
+  }, [state.ok, state.error, state.message]);
 
   return (
     <Card>
@@ -148,6 +149,10 @@ function SiteRow({
     SiteActionState,
     FormData
   >(toggleSiteAction, {});
+  const [hoursState, hoursAction, hoursPending] = React.useActionState<
+    SiteActionState,
+    FormData
+  >(saveSiteHoursAction, {});
 
   const isLastActive = site.actif && activeCount <= 1;
   const cannotReactivate = !site.actif && activeCount >= maxSites;
@@ -159,7 +164,7 @@ function SiteRow({
     if (renameState.error) {
       toast.error(renameState.error);
     }
-  }, [renameState.ok, renameState.error]);
+  }, [renameState.ok, renameState.error, renameState.message]);
 
   React.useEffect(() => {
     if (toggleState.ok) {
@@ -168,7 +173,12 @@ function SiteRow({
     if (toggleState.error) {
       toast.error(toggleState.error);
     }
-  }, [toggleState.ok, toggleState.error]);
+  }, [toggleState.ok, toggleState.error, toggleState.message]);
+
+  React.useEffect(() => {
+    if (hoursState.ok) toast.success(hoursState.message ?? "Horaires enregistrés.");
+    if (hoursState.error) toast.error(hoursState.error);
+  }, [hoursState.ok, hoursState.error, hoursState.message]);
 
   return (
     <Card className={cn(!site.actif && "opacity-80")}>
@@ -199,6 +209,45 @@ function SiteRow({
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <form action={hoursAction} className="space-y-2 rounded-lg border p-3">
+          <input type="hidden" name="id" value={site.id} />
+          <p className="text-sm font-medium">Horaires du site</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span className="block">Ouverture</span>
+              <Input
+                type="time"
+                name="openingTime"
+                required
+                defaultValue={site.heureOuverture ?? ""}
+                disabled={hoursPending || togglePending}
+              />
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span className="block">Fermeture</span>
+              <Input
+                type="time"
+                name="closingTime"
+                required
+                defaultValue={site.heureFermeture ?? ""}
+                disabled={hoursPending || togglePending}
+              />
+            </label>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Les heures sont celles de Kinshasa. La fermeture après minuit est prise en charge.
+          </p>
+          {(!site.heureOuverture || !site.heureFermeture) && (
+            <p className="text-xs text-amber-700 dark:text-amber-400">
+              Horaires non configurés : aucune limite horaire ni clôture automatique ne s&apos;applique à ce site.
+            </p>
+          )}
+          <Button type="submit" variant="outline" disabled={hoursPending || togglePending}>
+            {hoursPending ? "Enregistrement…" : "Enregistrer les horaires"}
+          </Button>
+          <ActionMessage state={hoursState} />
+        </form>
+
         <form action={renameAction} className="space-y-2">
           <input type="hidden" name="id" value={site.id} />
           <label

@@ -84,6 +84,43 @@ export function formatHeureKinshasa(date: Date): string {
   return KINSHASA_TIME_FORMATTER.format(date);
 }
 
+export function getKinshasaDateTime(
+  dateIso: string,
+  time: string,
+  nextDay = false
+): Date {
+  if (!isIsoDate(dateIso)) {
+    throw new RangeError(`Date de Kinshasa invalide : ${dateIso}`);
+  }
+
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if (!match) {
+    throw new RangeError(`Heure de site invalide : ${time}`);
+  }
+
+  const localDate = nextDay ? addDaysIso(dateIso, 1) : dateIso;
+  return new Date(`${localDate}T${match[1]}:${match[2]}:00+01:00`);
+}
+
+export function getScheduledClosingTime(
+  dateIso: string,
+  openingTime: string,
+  closingTime: string
+): Date {
+  const opening = parseTimeOfDay(openingTime);
+  const closing = parseTimeOfDay(closingTime);
+  if (opening === null || closing === null) {
+    throw new RangeError("Les heures d'ouverture et de fermeture sont invalides.");
+  }
+
+  return getKinshasaDateTime(dateIso, closingTime, closing <= opening);
+}
+
+export function parseTimeOfDay(value: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
 /** Date calendaire (sans décalage de fuseau) au format « 10 nov. 2026 ». */
 export function formatDateCourteIso(dateIso: string): string {
   return new Intl.DateTimeFormat("fr-FR", {

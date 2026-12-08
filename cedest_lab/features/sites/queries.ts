@@ -7,6 +7,8 @@ export type SiteItem = {
   id: string;
   nom: string;
   actif: boolean;
+  heureOuverture: string | null;
+  heureFermeture: string | null;
 };
 
 export type SiteWithUsage = SiteItem & {
@@ -22,6 +24,8 @@ export async function getAllActiveSites(): Promise<SiteItem[]> {
       id: sites.id,
       nom: sites.nom,
       actif: sites.actif,
+      heureOuverture: sites.heureOuverture,
+      heureFermeture: sites.heureFermeture,
     })
     .from(sites)
     .where(eq(sites.actif, true))
@@ -47,6 +51,8 @@ export async function getAllSitesWithUsage(): Promise<SiteWithUsage[]> {
     id: site.id,
     nom: site.nom,
     actif: site.actif,
+    heureOuverture: site.heureOuverture,
+    heureFermeture: site.heureFermeture,
     nbUtilisateurs: counts.get(site.id) ?? 0,
   }));
 }
@@ -63,6 +69,8 @@ export async function getActiveSiteById(
       id: sites.id,
       nom: sites.nom,
       actif: sites.actif,
+      heureOuverture: sites.heureOuverture,
+      heureFermeture: sites.heureFermeture,
     })
     .from(sites)
     .where(and(eq(sites.id, siteId), eq(sites.actif, true)))
