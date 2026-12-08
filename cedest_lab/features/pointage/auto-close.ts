@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/app/db";
 import { notifications, pointages, shifts, sites, user } from "@/app/db/schema";
 import { notify, notifySafely } from "@/src/features/notifications/notify";
-import { shouldAutoClosePointage } from "@/lib/pointage-policy";
+import {
+  doitFermerAuto,
+  departAutoPour,
+  HEURE_CLOTURE_AUTO,
+  HEURE_DEPART_AUTO,
+} from "@/lib/pointage-policy";
 import {
   getKinshasaDateIso,
   getKinshasaDateTime,
@@ -129,7 +134,28 @@ export async function sendPointageReminders(now = new Date()): Promise<number> {
   return sent;
 }
 
+/**
+ * Vérifie si une notification de clôture automatique existe déjà pour ce
+ * pointage, afin de n'en émettre qu'une seule par pointage.
+ */
+async function dejaNotifieAutoClose(pointageId: number): Promise<boolean> {
+  const rows = await db
+    .select({ id: notifications.id })
+    .from(notifications)
+    .where(
+      and(
+        eq(notifications.type, "pointage_validation"),
+        eq(notifications.entiteType, "pointage"),
+        eq(notifications.entiteId, String(pointageId))
+      )
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function closeDuePointages(now = new Date()): Promise<number> {
+  const todayIso = getKinshasaDateIso(now);
+
   const openRows = await db
     .select({
       id: pointages.id,
@@ -138,8 +164,6 @@ export async function closeDuePointages(now = new Date()): Promise<number> {
       arrivee: pointages.arrivee,
       siteId: pointages.siteId,
       siteNom: sites.nom,
-      openingTime: sites.heureOuverture,
-      closingTime: sites.heureFermeture,
       employe: user.name,
     })
     .from(pointages)
@@ -149,28 +173,16 @@ export async function closeDuePointages(now = new Date()): Promise<number> {
 
   let closedCount = 0;
   for (const pointage of openRows) {
-    if (!pointage.openingTime || !pointage.closingTime) continue;
-    if (
-      !shouldAutoClosePointage({
-        arrivee: pointage.arrivee,
-        now,
-        dateIso: pointage.jour,
-        openingTime: pointage.openingTime,
-        closingTime: pointage.closingTime,
-      })
-    ) {
+    if (!doitFermerAuto({ arrivee: pointage.arrivee, now, dateIso: pointage.jour })) {
       continue;
     }
 
-    const scheduledClosingTime = getScheduledClosingTime(
-      pointage.jour,
-      pointage.openingTime,
-      pointage.closingTime
-    );
-    const arrivalAfterClose = pointage.arrivee > scheduledClosingTime;
-    const closingTime = arrivalAfterClose
-      ? pointage.arrivee
-      : scheduledClosingTime;
+    const closingTime = departAutoPour({
+      arrivee: pointage.arrivee,
+      dateIso: pointage.jour,
+    });
+    const arrivalAfterClose = pointage.arrivee > closingTime;
+
     const updated = await db
       .update(pointages)
       .set({
@@ -180,8 +192,8 @@ export async function closeDuePointages(now = new Date()): Promise<number> {
         aVerifier: true,
         autoVu: false,
         motifCorrection: arrivalAfterClose
-          ? "Arrivée postérieure à l'heure de fermeture; vérifier le départ."
-          : null,
+          ? "Arrivée postérieure à l'heure de fermeture automatique; vérifier le départ."
+          : "depart_auto",
         updatedAt: now,
       })
       .where(
@@ -195,17 +207,20 @@ export async function closeDuePointages(now = new Date()): Promise<number> {
 
     if (updated.length === 0) continue;
     closedCount += 1;
-    await notifySafely({
-      type: "pointage_validation",
-      data: {
-        employeNom: pointage.employe,
-        detail: arrivalAfterClose
-          ? "Arrivée après la fermeture; clôture automatique à l'arrivée, validation requise."
-          : "Départ clôturé automatiquement à l'heure de fermeture; validation requise.",
-      },
-      siteRef: pointage.siteId,
-      entite: { type: "pointage", id: String(pointage.id) },
-    });
+
+    if (!(await dejaNotifieAutoClose(pointage.id))) {
+      await notifySafely({
+        type: "pointage_validation",
+        data: {
+          employeNom: pointage.employe,
+          detail: arrivalAfterClose
+            ? "Arrivée après la fermeture automatique; clôture à l'heure d'arrivée, validation requise."
+            : "Départ clôturé automatiquement à 19:30, validation requise.",
+        },
+        siteRef: pointage.siteId,
+        entite: { type: "pointage", id: String(pointage.id) },
+      });
+    }
   }
 
   if (closedCount > 0) {
@@ -218,4 +233,23 @@ export async function closeDuePointages(now = new Date()): Promise<number> {
   }
 
   return closedCount;
+}
+
+let dernierPassage = 0;
+
+/**
+ * S'assure que les pointages dus sont clôturés, au plus une fois toutes les
+ * 60 secondes par instance. La fonction est idempotente : une double
+ * exécution n'a aucun effet supplémentaire. En cas d'erreur, on logue et on
+ * ne casse jamais l'appelant.
+ */
+export async function assurerPointagesAJour(): Promise<void> {
+  const maintenant = Date.now();
+  if (maintenant - dernierPassage < 60_000) return;
+  dernierPassage = maintenant;
+  try {
+    await closeDuePointages();
+  } catch (error) {
+    console.error("Erreur assurerPointagesAJour:", error);
+  }
 }

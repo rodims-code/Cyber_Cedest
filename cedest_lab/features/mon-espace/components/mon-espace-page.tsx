@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getMonEspace, type MonEspace } from "@/features/mon-espace/data";
 import { getPunchContextForUser } from "@/features/pointage/queries";
+import { assurerPointagesAJour } from "@/features/pointage/auto-close";
 import { PunchCard } from "@/features/pointage/components/punch-card";
 import { requireRole } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,8 @@ export async function MonEspacePage({
   role: "gerant" | "operateur" | "technicien";
 }) {
   const session = await requireRole([role]);
+  await assurerPointagesAJour();
+
   const [data, punchContext] = await Promise.all([
     getMonEspace(session.user.id, role),
     getPunchContextForUser(session.user.id, role),

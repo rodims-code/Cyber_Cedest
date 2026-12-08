@@ -11,6 +11,7 @@ import {
   canPunchFromHere,
   isWithinSiteHours,
 } from "@/lib/pointage-policy";
+import { assurerPointagesAJour } from "@/features/pointage/auto-close";
 import { requireRole } from "@/lib/session";
 import { getCurrentSite } from "@/lib/current-site";
 import { notifySafely } from "@/src/features/notifications/notify";
@@ -63,6 +64,8 @@ async function getPunchContext() {
  */
 export async function punchInAction(): Promise<PunchState> {
   const session = await requireRole([...PUNCH_ROLES]);
+
+  await assurerPointagesAJour();
 
   const now = new Date();
   const todayIso = getKinshasaDateIso(now);
@@ -194,6 +197,8 @@ export async function punchInAction(): Promise<PunchState> {
 export async function punchOutAction(): Promise<PunchState> {
   const session = await requireRole([...PUNCH_ROLES]);
 
+  await assurerPointagesAJour();
+
   const policy = canPunchFromHere(await getPunchContext());
   if (!policy.allowed) {
     return {
@@ -226,9 +231,9 @@ export async function punchOutAction(): Promise<PunchState> {
   const open = existing[0];
   if (!open) {
     return {
-      ok: false,
-      error:
-        "Aucune arrivée pointée. Pointez d'abord votre arrivée pour pouvoir partir.",
+      ok: true,
+      message:
+        "Votre départ a été fixé automatiquement à 19:30 et soumis au gérant.",
     };
   }
 

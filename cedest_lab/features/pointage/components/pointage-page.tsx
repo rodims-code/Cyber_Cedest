@@ -1,5 +1,6 @@
 import { getCurrentSite } from "@/lib/current-site";
 import { requireRole } from "@/lib/session";
+import { assurerPointagesAJour } from "@/features/pointage/auto-close";
 import { getKinshasaWeekStartIso } from "@/lib/time";
 import {
   getMyHoursSummary,
@@ -21,6 +22,7 @@ export async function PointagePage({
   role: "gerant" | "operateur" | "technicien";
 }) {
   const session = await requireRole([role]);
+  await assurerPointagesAJour();
 
   const punchContext = await getPunchContextForUser(session.user.id, role);
   const punchCard = <PunchCard {...punchContext} />;

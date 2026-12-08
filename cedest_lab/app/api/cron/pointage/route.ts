@@ -22,8 +22,15 @@ export async function GET(request: Request) {
 
   try {
     const closed = await closeDuePointages();
-    const reminders = await sendPointageReminders();
-    return NextResponse.json({ closed, reminders });
+    let reminders = 0;
+    let remindersError: string | undefined;
+    try {
+      reminders = await sendPointageReminders();
+    } catch (error) {
+      console.error("Envoi des rappels de pointage échoué:", error);
+      remindersError = error instanceof Error ? error.message : "Rappels échoués.";
+    }
+    return NextResponse.json({ closed, reminders, remindersError });
   } catch (error) {
     console.error("Erreur de la tâche planifiée de pointage:", error);
     return NextResponse.json(
