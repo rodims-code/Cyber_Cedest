@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
+import { emailDepuisTelephone } from "@/lib/email-par-telephone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertCircle, Lock, Mail, LogIn } from "lucide-react";
@@ -23,8 +24,15 @@ export function LoginForm({
     setLoading(true);
 
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") ?? "").trim();
+    const emailInput = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
+
+    // Si la saisie ressemble à un numéro de téléphone (pas de @), on la
+    // convertit en e-mail technique élève avant d'appeler Better Auth.
+    let email = emailInput;
+    if (!emailInput.includes("@") && emailDepuisTelephone(emailInput)) {
+      email = emailDepuisTelephone(emailInput)!;
+    }
 
     try {
       const result = await authClient.signIn.email({

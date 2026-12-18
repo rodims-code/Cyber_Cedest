@@ -1,7 +1,5 @@
-﻿"use client"
-
-import Image from "next/image"
-import React, { useState } from "react"
+﻿import Image from "next/image"
+import React from "react"
 import Link from "next/link"
 import {
   GraduationCap,
@@ -30,28 +28,89 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { WhatsAppButton } from "@/components/shared/whatsapp-button"
 import { FormationCardActions } from "@/components/site/formation-card-actions"
-import { FORMATIONS_LIST, Formation, FormationMode } from "@/lib/formations-data"
+import { FORMATIONS_LIST, FormationMode } from "@/lib/formations-data"
+import { getFormationsPubliees } from "@/features/formations/queries"
+import { formatPrix } from "@/lib/crypto"
 
-export default function FormationsPage() {
-  const [selectedFilter, setSelectedFilter] = useState<string>("all")
+type FormationAffichage = {
+  id: string
+  titre: string
+  categorie: string
+  shortDescription: string
+  mode: FormationMode
+  modeLabel: string
+  duration: string
+  level: string
+  prerequisites: string
+  modules: string[]
+  certificate: boolean
+  featured?: boolean
+  image?: string
+  prixCents: number | null
+  devise: string
+}
 
-  // Filtrage de la liste selon le mode (Présentiel, En ligne, Tous)
-  const filteredFormations = FORMATIONS_LIST.filter((item) => {
-    if (selectedFilter === "all") return true
-    if (selectedFilter === "presentiel") return item.mode === "presentiel" || item.mode === "hybride"
-    if (selectedFilter === "en_ligne") return item.mode === "en_ligne" || item.mode === "hybride"
-    return true
-  })
+function toAffichage(f: any): FormationAffichage {
+  return {
+    id: f.slug,
+    titre: f.titre,
+    categorie: f.categorie,
+    shortDescription: f.description,
+    mode: f.mode as FormationMode,
+    modeLabel:
+      f.mode === "presentiel"
+        ? "En Présentiel"
+        : f.mode === "en_ligne"
+          ? "En Ligne"
+          : "Présentiel ou En ligne",
+    duration: f.duree_label,
+    level: f.niveau,
+    prerequisites: f.prerequis,
+    modules: typeof f.programme === "string" ? JSON.parse(f.programme) : f.programme,
+    certificate: f.certificat,
+    featured: f.publiee,
+    image: undefined,
+    prixCents: f.prixCents,
+    devise: f.devise,
+  }
+}
+
+async function getFormationsAffichage(): Promise<FormationAffichage[]> {
+  try {
+    const rows = await getFormationsPubliees()
+    if (rows.length > 0) {
+      return rows.map(toAffichage)
+    }
+  } catch {
+    // Base illisible ou vide : repli sur le catalogue statique.
+  }
+  return FORMATIONS_LIST.map((f) => ({
+    id: f.id,
+    titre: f.title,
+    categorie: f.category,
+    shortDescription: f.shortDescription,
+    mode: f.mode as FormationMode,
+    modeLabel: f.modeLabel,
+    duration: f.duration,
+    level: f.level,
+    prerequisites: f.prerequisites,
+    modules: f.modules,
+    certificate: f.certificate,
+    featured: f.featured,
+    image: f.image,
+    prixCents: null,
+    devise: "USD",
+  }))
+}
+
+export default async function FormationsPage() {
+  const formations = await getFormationsAffichage()
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      {/* Navigation principale avec bouton Login */}
       <SiteNavbar />
 
       <main className="flex-1 pb-16">
-        {/* ========================================================================= */}
-        {/* EN-TÊTE DE LA PAGE FORMATIONS */}
-        {/* ========================================================================= */}
         <section className="relative overflow-hidden border-b border-border/60 bg-muted/20 py-16 sm:py-20">
           <div className="absolute inset-0 bg-radial-[circle_at_top,_var(--tw-gradient-stops)] from-primary/10 via-transparent to-transparent -z-10" />
 
@@ -65,7 +124,9 @@ export default function FormationsPage() {
                   Accueil
                 </Link>
                 <ChevronRight className="size-3 text-muted-foreground" />
-                <span className="text-xs font-semibold text-primary">Formations</span>
+                <span className="text-xs font-semibold text-primary">
+                  Formations
+                </span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -93,9 +154,6 @@ export default function FormationsPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* BARRE DE FILTRES PAR MODE (PRÉSENTIEL / EN LIGNE / TOUS) */}
-        {/* ========================================================================= */}
         <section className="border-b border-border/60 bg-background/80 sticky top-16 z-30 backdrop-blur-md py-4">
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -109,26 +167,20 @@ export default function FormationsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setSelectedFilter("all")}
                   className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border",
-                    selectedFilter === "all"
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border bg-primary text-primary-foreground border-primary disabled:opacity-50"
                   )}
+                  disabled
                 >
-                  Toutes les formations ({FORMATIONS_LIST.length})
+                  Toutes les formations ({formations.length})
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setSelectedFilter("presentiel")}
                   className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border inline-flex items-center gap-1.5",
-                    selectedFilter === "presentiel"
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground disabled:opacity-50"
                   )}
+                  disabled
                 >
                   <Users className="size-3.5" />
                   <span>En Présentiel (Kinshasa)</span>
@@ -136,13 +188,10 @@ export default function FormationsPage() {
 
                 <button
                   type="button"
-                  onClick={() => setSelectedFilter("en_ligne")}
                   className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border inline-flex items-center gap-1.5",
-                    selectedFilter === "en_ligne"
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground disabled:opacity-50"
                   )}
+                  disabled
                 >
                   <Laptop className="size-3.5" />
                   <span>En Ligne (À distance)</span>
@@ -152,28 +201,28 @@ export default function FormationsPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* BOUCLE D'AFFICHAGE DES FORMATIONS (FACILE À METTRE À JOUR) */}
-        {/* ========================================================================= */}
         <section className="py-16">
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {filteredFormations.map((formation) => {
+              {formations.map((formation) => {
                 const whatsappUrl = `https://wa.me/?text=Bonjour%20Cyber%20Cedest,%20je%20souhaite%20m'inscrire%20ou%20avoir%20plus%20d'informations%20sur%20la%20formation%20:%20${encodeURIComponent(
-                  formation.title
+                  formation.titre
                 )}%20(${encodeURIComponent(formation.modeLabel)})`
+
+                const prixAffiche = formation.prixCents
+                  ? formatPrix(formation.prixCents)
+                  : null
 
                 return (
                   <Card
                     key={formation.id}
                     className="flex flex-col justify-between overflow-hidden border border-border shadow-xs hover:shadow-lg transition-all duration-300"
                   >
-                    {/* Image d'illustration de la formation */}
                     {formation.image && (
                       <div className="relative h-48 w-full overflow-hidden bg-muted">
                         <Image
                           src={formation.image}
-                          alt={`Illustration de la formation ${formation.title}`}
+                          alt={`Illustration de la formation ${formation.titre}`}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover transition-transform duration-500 hover:scale-105"
@@ -204,7 +253,7 @@ export default function FormationsPage() {
                     <CardHeader className="pt-5">
                       <div className="flex items-center justify-between gap-2 mb-1.5">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-                          {formation.category}
+                          {formation.categorie}
                         </span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Award className="size-3.5 text-emerald-500" />
@@ -213,7 +262,7 @@ export default function FormationsPage() {
                       </div>
 
                       <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
-                        {formation.title}
+                        {formation.titre}
                       </CardTitle>
 
                       <CardDescription className="text-sm leading-relaxed text-muted-foreground mt-2">
@@ -222,21 +271,25 @@ export default function FormationsPage() {
                     </CardHeader>
 
                     <CardContent className="space-y-4">
-                      {/* Caractéristiques */}
                       <div className="grid grid-cols-2 gap-2 text-xs rounded-lg bg-muted/30 p-3 border border-border/50">
                         <div>
-                          <span className="text-muted-foreground block text-[11px]">Niveau :</span>
-                          <span className="font-semibold text-foreground">{formation.level}</span>
+                          <span className="text-muted-foreground block text-[11px]">
+                            Niveau :
+                          </span>
+                          <span className="font-semibold text-foreground">
+                            {formation.level}
+                          </span>
                         </div>
                         <div>
-                          <span className="text-muted-foreground block text-[11px]">Prérequis :</span>
+                          <span className="text-muted-foreground block text-[11px]">
+                            Prérequis :
+                          </span>
                           <span className="font-semibold text-foreground truncate block" title={formation.prerequisites}>
                             {formation.prerequisites}
                           </span>
                         </div>
                       </div>
 
-                      {/* Modules et compétences acquises */}
                       <div className="space-y-2">
                         <p className="text-xs font-semibold uppercase tracking-wider text-foreground/80">
                           Au programme de cette formation :
@@ -258,11 +311,31 @@ export default function FormationsPage() {
                         <span>Sessions régulières & places limitées</span>
                       </div>
 
-                      <FormationCardActions
-                        formationId={formation.id}
-                        formationTitle={formation.title}
-                        activeFilter={selectedFilter}
-                      />
+                      {prixAffiche ? (
+                        <FormationCardActions
+                          formationId={formation.id}
+                          formationTitle={formation.titre}
+                          activeFilter="all"
+                          prixAffiche={prixAffiche}
+                          inscriptionUrl={`/inscription/${formation.id}`}
+                        />
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs text-muted-foreground">
+                            Tarif sur demande
+                          </span>
+                          <WhatsAppButton
+                            bouton="carte-formation"
+                            message={`Bonjour Cyber Cedest, je souhaite avoir des informations sur le tarif de la formation : ${formation.titre}.`}
+                            className={cn(
+                              buttonVariants({ variant: "outline", size: "sm" }),
+                              "gap-2 border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 font-semibold text-xs shadow-xs h-9"
+                            )}
+                          >
+                            <span>Écrire sur WhatsApp</span>
+                          </WhatsAppButton>
+                        </div>
+                      )}
                     </CardFooter>
                   </Card>
                 )
@@ -271,9 +344,6 @@ export default function FormationsPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* GUIDE MODALITÉS : PRÉSENTIEL VS EN LIGNE */}
-        {/* ========================================================================= */}
         <section className="py-16 bg-muted/20 border-t border-border/60">
           <div className="container mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
@@ -293,7 +363,9 @@ export default function FormationsPage() {
                 <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Users className="size-6" />
                 </div>
-                <h3 className="text-lg font-bold text-foreground">Formation en Présentiel</h3>
+                <h3 className="text-lg font-bold text-foreground">
+                  Formation en Présentiel
+                </h3>
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <Check className="size-4 text-emerald-500 shrink-0" />
@@ -314,7 +386,9 @@ export default function FormationsPage() {
                 <div className="flex size-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500">
                   <Laptop className="size-6" />
                 </div>
-                <h3 className="text-lg font-bold text-foreground">Formation En Ligne (À distance)</h3>
+                <h3 className="text-lg font-bold text-foreground">
+                  Formation En Ligne (À distance)
+                </h3>
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <Check className="size-4 text-emerald-500 shrink-0" />
@@ -334,9 +408,6 @@ export default function FormationsPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* BANNIÈRE CONTACT / INSCRIPTION RAPIDE */}
-        {/* ========================================================================= */}
         <section className="py-16 bg-background">
           <div className="container mx-auto max-w-4xl px-4 sm:px-6">
             <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-background to-muted/40 p-8 sm:p-10 text-center space-y-5 shadow-sm">
@@ -373,7 +444,6 @@ export default function FormationsPage() {
         </section>
       </main>
 
-      {/* Footer avec lien Login */}
       <SiteFooter />
       <WhatsAppFloatingButton />
     </div>

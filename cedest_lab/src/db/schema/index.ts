@@ -7,3 +7,4 @@
  */
 export * from "./notifications";
 export * from "./jetons";
+export * from "./formations";

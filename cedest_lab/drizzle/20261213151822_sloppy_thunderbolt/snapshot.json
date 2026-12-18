@@ -1,0 +1,2245 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "440224d6-7541-459a-ab6e-311265a29d5d",
+  "prevIds": [
+    "f1885b4b-4983-4236-88b3-12a6988e15d4",
+    "cb58525e-b3ae-4fc0-980b-f1fd21d3b880"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "formation_mode"
+      ],
+      "writes": [
+        "s|enum|public.formation_mode",
+        "n|enum|public.formation_mode",
+        "e|enum|public.formation_mode",
+        "n|type|public.formation_mode"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "inscription_statut"
+      ],
+      "writes": [
+        "s|enum|public.inscription_statut",
+        "n|enum|public.inscription_statut",
+        "e|enum|public.inscription_statut",
+        "n|type|public.inscription_statut"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "paiement_moyen"
+      ],
+      "writes": [
+        "s|enum|public.paiement_moyen",
+        "n|enum|public.paiement_moyen",
+        "e|enum|public.paiement_moyen",
+        "n|type|public.paiement_moyen"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "paiement_statut"
+      ],
+      "writes": [
+        "s|enum|public.paiement_statut",
+        "n|enum|public.paiement_statut",
+        "e|enum|public.paiement_statut",
+        "n|type|public.paiement_statut"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "activation_codes"
+      ],
+      "writes": [
+        "s|tbl|public.activation_codes",
+        "n|tbl|public.activation_codes",
+        "e|tbl|public.activation_codes",
+        "n|rel|public.activation_codes",
+        "n|type|public.activation_codes",
+        "n|rel|public.activation_codes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "compteurs_recu"
+      ],
+      "writes": [
+        "s|tbl|public.compteurs_recu",
+        "n|tbl|public.compteurs_recu",
+        "e|tbl|public.compteurs_recu",
+        "n|rel|public.compteurs_recu",
+        "n|type|public.compteurs_recu",
+        "n|rel|public.compteurs_recu_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "eleves"
+      ],
+      "writes": [
+        "s|tbl|public.eleves",
+        "n|tbl|public.eleves",
+        "e|tbl|public.eleves",
+        "n|rel|public.eleves",
+        "n|type|public.eleves",
+        "n|rel|public.eleves_user_id_key",
+        "n|rel|public.eleves_telephone_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "formations"
+      ],
+      "writes": [
+        "s|tbl|public.formations",
+        "n|tbl|public.formations",
+        "e|tbl|public.formations",
+        "n|rel|public.formations",
+        "n|type|public.formations",
+        "n|rel|public.formations_pkey",
+        "n|rel|public.formations_slug_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.formation_mode"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "inscriptions_formation"
+      ],
+      "writes": [
+        "s|tbl|public.inscriptions_formation",
+        "n|tbl|public.inscriptions_formation",
+        "e|tbl|public.inscriptions_formation",
+        "n|rel|public.inscriptions_formation",
+        "n|type|public.inscriptions_formation",
+        "n|rel|public.inscriptions_formation_pkey",
+        "n|rel|public.inscriptions_formation_code_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.inscription_statut"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "paiements_formation"
+      ],
+      "writes": [
+        "s|tbl|public.paiements_formation",
+        "n|tbl|public.paiements_formation",
+        "e|tbl|public.paiements_formation",
+        "n|rel|public.paiements_formation",
+        "n|type|public.paiements_formation",
+        "n|rel|public.paiements_formation_pkey",
+        "n|rel|public.paiements_formation_inscription_id_key",
+        "n|rel|public.paiements_formation_recu_numero_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.paiement_moyen",
+        "n|enum|public.paiement_statut"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_events"
+      ],
+      "writes": [
+        "s|tbl|public.rate_events",
+        "n|tbl|public.rate_events",
+        "e|tbl|public.rate_events",
+        "n|rel|public.rate_events",
+        "n|type|public.rate_events",
+        "n|rel|public.rate_events_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "formations",
+        "formations_slug_idx"
+      ],
+      "writes": [
+        "s|idx|public.formations_slug_idx",
+        "n|idx|public.formations_slug_idx",
+        "e|idx|public.formations_slug_idx",
+        "n|rel|public.formations_slug_idx"
+      ],
+      "reads": [
+        "n|tbl|public.formations",
+        "n|sch|public",
+        "n|col|public.formations.slug"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "inscriptions_formation",
+        "inscriptions_formation_telephone_formation_idx"
+      ],
+      "writes": [
+        "s|idx|public.inscriptions_formation_telephone_formation_idx",
+        "n|idx|public.inscriptions_formation_telephone_formation_idx",
+        "e|idx|public.inscriptions_formation_telephone_formation_idx",
+        "n|rel|public.inscriptions_formation_telephone_formation_idx"
+      ],
+      "reads": [
+        "n|tbl|public.inscriptions_formation",
+        "n|sch|public",
+        "n|col|public.inscriptions_formation.telephone",
+        "n|col|public.inscriptions_formation.formation_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "inscriptions_formation",
+        "inscriptions_formation_active_unique"
+      ],
+      "writes": [
+        "s|idx|public.inscriptions_formation_active_unique",
+        "n|idx|public.inscriptions_formation_active_unique",
+        "e|idx|public.inscriptions_formation_active_unique",
+        "n|rel|public.inscriptions_formation_active_unique"
+      ],
+      "reads": [
+        "n|tbl|public.inscriptions_formation",
+        "n|sch|public",
+        "n|col|public.inscriptions_formation.telephone",
+        "n|col|public.inscriptions_formation.formation_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "paiements_formation",
+        "paiements_formation_recu_unique"
+      ],
+      "writes": [
+        "s|idx|public.paiements_formation_recu_unique",
+        "n|idx|public.paiements_formation_recu_unique",
+        "e|idx|public.paiements_formation_recu_unique",
+        "n|rel|public.paiements_formation_recu_unique"
+      ],
+      "reads": [
+        "n|tbl|public.paiements_formation",
+        "n|sch|public",
+        "n|col|public.paiements_formation.recu_annee",
+        "n|col|public.paiements_formation.recu_seq"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rate_events",
+        "rate_events_kind_cle_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.rate_events_kind_cle_created_idx",
+        "n|idx|public.rate_events_kind_cle_created_idx",
+        "e|idx|public.rate_events_kind_cle_created_idx",
+        "n|rel|public.rate_events_kind_cle_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.rate_events",
+        "n|sch|public",
+        "n|col|public.rate_events.kind",
+        "n|col|public.rate_events.cle",
+        "n|col|public.rate_events.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "activation_codes"
+      ],
+      "writes": [
+        "s|fk|public.activation_codes.activation_codes_user_id_user_id_fkey",
+        "n|fk|public.activation_codes.activation_codes_user_id_user_id_fkey",
+        "e|fk|public.activation_codes.activation_codes_user_id_user_id_fkey",
+        "n|con|public.activation_codes.activation_codes_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.activation_codes",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.activation_codes.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "activation_codes"
+      ],
+      "writes": [
+        "s|fk|public.activation_codes.activation_codes_cree_par_user_id_fkey",
+        "n|fk|public.activation_codes.activation_codes_cree_par_user_id_fkey",
+        "e|fk|public.activation_codes.activation_codes_cree_par_user_id_fkey",
+        "n|con|public.activation_codes.activation_codes_cree_par_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.activation_codes",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.activation_codes.cree_par",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "eleves"
+      ],
+      "writes": [
+        "s|fk|public.eleves.eleves_user_id_user_id_fkey",
+        "n|fk|public.eleves.eleves_user_id_user_id_fkey",
+        "e|fk|public.eleves.eleves_user_id_user_id_fkey",
+        "n|con|public.eleves.eleves_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.eleves",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.eleves.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "inscriptions_formation"
+      ],
+      "writes": [
+        "s|fk|public.inscriptions_formation.inscriptions_formation_formation_id_formations_id_fkey",
+        "n|fk|public.inscriptions_formation.inscriptions_formation_formation_id_formations_id_fkey",
+        "e|fk|public.inscriptions_formation.inscriptions_formation_formation_id_formations_id_fkey",
+        "n|con|public.inscriptions_formation.inscriptions_formation_formation_id_formations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inscriptions_formation",
+        "n|sch|public",
+        "n|tbl|public.formations",
+        "n|sch|public",
+        "n|col|public.inscriptions_formation.formation_id",
+        "n|col|public.formations.id",
+        "e|uniqueness|public.formations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "inscriptions_formation"
+      ],
+      "writes": [
+        "s|fk|public.inscriptions_formation.inscriptions_formation_user_id_user_id_fkey",
+        "n|fk|public.inscriptions_formation.inscriptions_formation_user_id_user_id_fkey",
+        "e|fk|public.inscriptions_formation.inscriptions_formation_user_id_user_id_fkey",
+        "n|con|public.inscriptions_formation.inscriptions_formation_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inscriptions_formation",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.inscriptions_formation.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "paiements_formation"
+      ],
+      "writes": [
+        "s|fk|public.paiements_formation.paiements_formation_yKupjDMVBpTz_fkey",
+        "n|fk|public.paiements_formation.paiements_formation_yKupjDMVBpTz_fkey",
+        "e|fk|public.paiements_formation.paiements_formation_yKupjDMVBpTz_fkey",
+        "n|con|public.paiements_formation.paiements_formation_yKupjDMVBpTz_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.paiements_formation",
+        "n|sch|public",
+        "n|tbl|public.inscriptions_formation",
+        "n|sch|public",
+        "n|col|public.paiements_formation.inscription_id",
+        "n|col|public.inscriptions_formation.id",
+        "e|uniqueness|public.inscriptions_formation.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "paiements_formation"
+      ],
+      "writes": [
+        "s|fk|public.paiements_formation.paiements_formation_confirme_par_user_id_fkey",
+        "n|fk|public.paiements_formation.paiements_formation_confirme_par_user_id_fkey",
+        "e|fk|public.paiements_formation.paiements_formation_confirme_par_user_id_fkey",
+        "n|con|public.paiements_formation.paiements_formation_confirme_par_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.paiements_formation",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.paiements_formation.confirme_par",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "paiements_formation"
+      ],
+      "writes": [
+        "s|fk|public.paiements_formation.paiements_formation_site_id_sites_id_fkey",
+        "n|fk|public.paiements_formation.paiements_formation_site_id_sites_id_fkey",
+        "e|fk|public.paiements_formation.paiements_formation_site_id_sites_id_fkey",
+        "n|con|public.paiements_formation.paiements_formation_site_id_sites_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.paiements_formation",
+        "n|sch|public",
+        "n|tbl|public.sites",
+        "n|sch|public",
+        "n|col|public.paiements_formation.site_id",
+        "n|col|public.sites.id",
+        "e|uniqueness|public.sites.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "paiements_formation"
+      ],
+      "writes": [
+        "s|fk|public.paiements_formation.paiements_formation_caisse_id_caisse_id_fkey",
+        "n|fk|public.paiements_formation.paiements_formation_caisse_id_caisse_id_fkey",
+        "e|fk|public.paiements_formation.paiements_formation_caisse_id_caisse_id_fkey",
+        "n|con|public.paiements_formation.paiements_formation_caisse_id_caisse_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.paiements_formation",
+        "n|sch|public",
+        "n|tbl|public.caisse",
+        "n|sch|public",
+        "n|col|public.paiements_formation.caisse_id",
+        "n|col|public.caisse.id",
+        "e|uniqueness|public.caisse.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "paiements_formation"
+      ],
+      "writes": [
+        "s|fk|public.paiements_formation.paiements_formation_annule_par_user_id_fkey",
+        "n|fk|public.paiements_formation.paiements_formation_annule_par_user_id_fkey",
+        "e|fk|public.paiements_formation.paiements_formation_annule_par_user_id_fkey",
+        "n|con|public.paiements_formation.paiements_formation_annule_par_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.paiements_formation",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.paiements_formation.annule_par",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "activation_codes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "compteurs_recu",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "eleves",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "formations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "inscriptions_formation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "paiements_formation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "rate_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "formation_mode",
+        "values": [
+          "presentiel",
+          "en_ligne",
+          "les_deux"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "inscription_statut",
+        "values": [
+          "en_attente",
+          "payee",
+          "expiree",
+          "annulee"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "paiement_moyen",
+        "values": [
+          "especes",
+          "mpesa",
+          "airtel",
+          "orange"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "paiement_statut",
+        "values": [
+          "valide",
+          "annule"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "activation_codes_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "code_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "expire_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "cree_par",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "compteurs_recu",
+        "name": "annee",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "compteurs_recu",
+        "name": "dernier",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "telephone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "nom",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "active_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "formations_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "slug",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "titre",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "categorie",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "niveau",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "prerequis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "duree_label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "mode",
+        "type": "formation_mode",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "programme",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "certificat",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "prix_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "devise",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'USD'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "publiee",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "ordre",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "inscriptions_formation_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "formation_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "nom",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "telephone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "mode_choisi",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "statut",
+        "type": "inscription_statut",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'en_attente'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "expire_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "ip_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "paiements_formation_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "inscription_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "montant_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "devise",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'USD'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "moyen",
+        "type": "paiement_moyen",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "reference_mobile",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "recu_annee",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "recu_seq",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "recu_numero",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "confirme_par",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "site_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "caisse_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "statut",
+        "type": "paiement_statut",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'valide'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "annule_par",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "annule_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "motif_annulation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_events",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "rate_events_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_events",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_events",
+        "name": "cle",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_events",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "formations_slug_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "slug",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "inscriptions_formation_telephone_formation_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "telephone",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "formation_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "inscriptions_formation_active_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "telephone",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "formation_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"statut\" IN ('en_attente', 'payee')",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_recu_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "recu_annee",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "recu_seq",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_events",
+        "name": "rate_events_kind_cle_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "activation_codes_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "activation_codes_cree_par_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cree_par"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "eleves_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "inscriptions_formation_formation_id_formations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "formation_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "formations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "inscriptions_formation_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_yKupjDMVBpTz_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "inscription_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "inscriptions_formation",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_confirme_par_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "confirme_par"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_site_id_sites_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "site_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sites",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_caisse_id_caisse_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "caisse_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "caisse",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_annule_par_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "annule_par"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activation_codes",
+        "name": "activation_codes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "compteurs_recu",
+        "name": "compteurs_recu_pkey",
+        "columns": [
+          "annee"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "formations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "inscriptions_formation_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_events",
+        "name": "rate_events_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "eleves_user_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eleves",
+        "name": "eleves_telephone_key",
+        "nameExplicit": false,
+        "columns": [
+          "telephone"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "formations",
+        "name": "formations_slug_key",
+        "nameExplicit": false,
+        "columns": [
+          "slug"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inscriptions_formation",
+        "name": "inscriptions_formation_code_key",
+        "nameExplicit": false,
+        "columns": [
+          "code"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_inscription_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "inscription_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "paiements_formation",
+        "name": "paiements_formation_recu_numero_key",
+        "nameExplicit": false,
+        "columns": [
+          "recu_numero"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

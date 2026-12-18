@@ -61,6 +61,7 @@ export function getNavigation(role: Role): Navigation {
       `${base}/formations`,
       GraduationCapIcon
     ),
+    link("encaissement", "Encaissement", `${base}/encaissement`, WalletIcon),
   ].filter((item) => canAccessPage(role, item.page));
 
   const secondary = [

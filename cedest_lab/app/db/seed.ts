@@ -4,6 +4,8 @@ import { Pool } from "pg";
 import { and, eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { user, account, sites, userSites, shifts } from "./schema";
+import { formations } from "@/app/db/schema";
+import { FORMATIONS_LIST } from "@/lib/formations-data";
 import { getKinshasaDateIso } from "../../src/lib/time";
 
 async function main() {
@@ -235,6 +237,67 @@ async function main() {
     } else {
       console.log("⏭️  Shift démo existant pour aujourd'hui (", today, ")");
     }
+  }
+
+  // ---------- 6. Catalogue formations (idempotent, par slug) ----------
+  console.log("🌱 Vérification / Création des formations…");
+  const isDemo = process.env.SEED_DEMO === "true";
+
+  for (const src of FORMATIONS_LIST) {
+    const slug = src.id;
+    const [existing] = await db
+      .select({ id: formations.id })
+      .from(formations)
+      .where(eq(formations.slug, slug))
+      .limit(1);
+
+    const description = isDemo
+      ? `${src.shortDescription} (démo : prix indicatif uniquement)`
+      : src.shortDescription;
+
+    const mode = src.mode === "hybride" ? "les_deux" : src.mode;
+
+    if (existing) {
+      await db
+        .update(formations)
+        .set({
+          titre: src.title,
+          description,
+          categorie: src.category,
+          niveau: src.level,
+          prerequis: src.prerequisites,
+          duree_label: src.duration,
+          mode,
+          programme: JSON.stringify(src.modules),
+          certificat: src.certificate,
+          // Aucun prix inventé : prix_cents reste nul sauf démo ci-dessous.
+          devise: "USD",
+          publiee: true,
+          ordre: 0,
+          updatedAt: new Date(),
+        })
+        .where(eq(formations.id, existing.id));
+      continue;
+    }
+
+    const prixCents = isDemo ? 2500 : null; // 25,00 USD démo uniquement
+
+    await db.insert(formations).values({
+      slug,
+      titre: src.title,
+      description,
+      categorie: src.category,
+      niveau: src.level,
+      prerequis: src.prerequisites,
+      duree_label: src.duration,
+      mode,
+      programme: JSON.stringify(src.modules),
+      certificat: src.certificate,
+      prixCents,
+      devise: "USD",
+      publiee: true,
+      ordre: 0,
+    });
   }
 
   await pool.end();

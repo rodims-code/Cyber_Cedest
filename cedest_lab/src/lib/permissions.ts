@@ -1,7 +1,11 @@
-export type Role = "gerant" | "operateur" | "technicien";
+export type Role =
+  | "gerant"
+  | "operateur"
+  | "technicien"
+  | "eleve";
 export type LeadType = "formation" | "wifi" | "solaire" | "contact";
 
-const domains: Record<Exclude<Role, "gerant">, LeadType[]> = {
+const domains: Record<Exclude<Role, "gerant" | "eleve">, LeadType[]> = {
   operateur: ["contact"],
   technicien: ["wifi", "solaire"],
 };
@@ -10,6 +14,9 @@ const domains: Record<Exclude<Role, "gerant">, LeadType[]> = {
  * Pages protégées de l'application. Cette matrice est la seule source de
  * vérité pour l'affichage des liens de navigation. Les pages et Server Actions
  * revérifient toujours le rôle côté serveur avec `requireRole()`.
+ *
+ * Le rôle `eleve` n'a accès à aucune zone du personnel (pas d'entrée ici).
+ * Le gérant peut accéder à l'espace élève (supervision).
  */
 export type PageKey =
   | "dashboard"
@@ -21,10 +28,11 @@ export type PageKey =
   | "caisse"
   | "paie"
   | "formations"
+  | "encaissement"
   | "parametres"
   | "jetons";
 
-const PAGE_ACCESS: Record<Role, readonly PageKey[]> = {
+const PAGE_ACCESS: Record<Exclude<Role, "eleve">, readonly PageKey[]> = {
   gerant: [
     "dashboard",
     "mon-espace",
@@ -35,18 +43,29 @@ const PAGE_ACCESS: Record<Role, readonly PageKey[]> = {
     "caisse",
     "paie",
     "formations",
+    "encaissement",
     "parametres",
     "jetons",
   ],
-  operateur: ["dashboard", "mon-espace", "demandes", "pointage", "caisse", "jetons"],
-  technicien: ["dashboard", "mon-espace", "demandes", "pointage"],
+  operateur: ["dashboard", "mon-espace", "demandes", "pointage", "caisse", "jetons", "encaissement"],
+  technicien: ["dashboard", "mon-espace", "demandes", "pointage", "encaissement"],
 };
 
 export function isRole(value: unknown): value is Role {
-  return value === "gerant" || value === "operateur" || value === "technicien";
+  return (
+    value === "gerant" ||
+    value === "operateur" ||
+    value === "technicien" ||
+    value === "eleve"
+  );
+}
+
+export function isPersonnel(role: Role): boolean {
+  return role === "gerant" || role === "operateur" || role === "technicien";
 }
 
 export function canAccessPage(role: Role, page: PageKey): boolean {
+  if (role === "eleve") return false;
   return PAGE_ACCESS[role].includes(page);
 }
 
@@ -71,20 +90,24 @@ export function canPunch(role: Role): boolean {
 }
 
 export function canAccessLead(role: Role, type: LeadType) {
+  if (role === "eleve") return false;
   return role === "gerant" || domains[role].includes(type);
 }
 
 export function allowedLeadTypes(role: Role): LeadType[] | null {
+  if (role === "eleve") return [];
   return role === "gerant" ? null : domains[role];
 }
 
 /** Le gérant et l'opérateur peuvent lire la caisse ; le technicien non. */
 export function canReadCaisse(role: Role): boolean {
+  if (role === "eleve") return false;
   return role === "gerant" || role === "operateur";
 }
 
 /** Le gérant et l'opérateur peuvent écrire en caisse ; le technicien non. */
 export function canWriteCaisse(role: Role): boolean {
+  if (role === "eleve") return false;
   return role === "gerant" || role === "operateur";
 }
 
@@ -100,6 +123,7 @@ export function canCancelCaisse(
   entryDate: string,
   todayIso: string
 ): boolean {
+  if (role === "eleve") return false;
   if (role === "gerant") return true;
   if (role === "operateur") {
     return actorId === entrySaisiPar && entryDate === todayIso;
@@ -109,5 +133,30 @@ export function canCancelCaisse(
 
 /** Le gérant et l'opérateur peuvent gérer les jetons de charge ; le technicien non. */
 export function canManageJetons(role: Role): boolean {
+  if (role === "eleve") return false;
   return role === "gerant" || role === "operateur";
+}
+
+/** Seul le gérant peut créer et modifier des formations (formations:*). */
+export function canManageFormations(role: Role): boolean {
+  if (role === "eleve") return false;
+  return role === "gerant";
+}
+
+/** Les trois rôles du personnel peuvent encaisser une formation (formations:encaisser). */
+export function canEncaisserFormation(role: Role): boolean {
+  if (role === "eleve") return false;
+  return (
+    role === "gerant" || role === "operateur" || role === "technicien"
+  );
+}
+
+/** Seul le gérant peut annuler un paiement de formation. */
+export function canAnnulerPaiementFormation(role: Role): boolean {
+  return role === "gerant";
+}
+
+/** Le rôle eleve ne peut accéder qu'à son propre espace (eleve:own). */
+export function canAccessOwnEleve(role: Role): boolean {
+  return role === "eleve" || role === "gerant";
 }
