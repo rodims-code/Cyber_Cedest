@@ -115,11 +115,9 @@ export function FormationDialog() {
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger>
-          <Button variant="default">
+        <DialogTrigger render={<Button variant="default" />}>
             <Plus className="size-4 mr-2" />
             {editing ? "Modifier la formation" : "Nouvelle formation"}
-          </Button>
         </DialogTrigger>
         <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
